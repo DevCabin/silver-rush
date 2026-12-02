@@ -4,7 +4,7 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 ## Live playtest build
 
-`vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`.
+`vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`. The Angry Chicken favicon lives in `public/favicon.svg`: Vite copies it into `dist/` and the standalone build embeds the same SVG so it needs no separate file.
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 05**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 

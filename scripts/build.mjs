@@ -8,7 +8,8 @@ const packed=await bundle({entryPoints:["src/main.js"],bundle:true,format:"iife"
 const script=packed.outputFiles.find(f=>f.path.endsWith(".js")).text;
 const css=await readFile("src/style.css","utf8");
 const html=await readFile("index.html","utf8");
-const page=html.replace("</head>",()=>"<style>"+css+"</style></head>")
+const icon=await readFile("public/favicon.svg","utf8");
+const page=html.replace('href="/favicon.svg"','href="data:image/svg+xml,'+encodeURIComponent(icon)+'"').replace("</head>",()=>"<style>"+css+"</style></head>")
   .replace(/<script type="module" src="\/src\/main\.js"><\/script>/,
     ()=>"<script>"+script.replace(/<\/script/gi,"<\\/script")+"</script>");
 await writeFile("Silver-Rush-05-Critter-Mix.html",page);
