@@ -1,7 +1,7 @@
 # Silver Rush
 ## Product, game design, and build plan
 
-**Status:** Working plan. The movement prototype, streamed Woodland, first creator controls, and five configurable Woodland critters are playable.
+**Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, and five configurable Woodland critters are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
 **First playable milestone:** The Silver Hunt.
 
@@ -26,8 +26,8 @@ The test of this idea is whether kids notice they can change how the game works.
 ## 3. The family flow
 
 1. **Start an adventure.** Open a ready-to-play Woodland setup. Play is visible from the start. No signup or tutorial required to try it.
-2. **Make it yours.** Change a hat or outfit color while seeing the hero. Preview the generated map and press **Regenerate** if you don't like it. Keep character and objective choices when rerolling. Include **Undo reroll** if it proves useful in testing.
-3. **Play.** See the hero from above and behind. Move, approach a silver-bearing boulder, and swing with one clear interaction. Silver pops out; a readable counter moves toward the goal. Show a short finish screen, then offer **Replay** or **Edit adventure**.
+2. **Make it yours.** Change a hat or outfit color while seeing the hero. Preview the generated map and press **Reroll map** if you don't like it. Keep character and objective choices when rerolling. Include **Undo reroll** if it proves useful in testing.
+3. **Play.** See the hero from above and behind. Move, approach a silver-bearing boulder, and swing with one clear interaction. Silver pops out; a readable counter moves toward the goal. Offer **Replay** or **Edit adventure**. Editing pauses the run; the family can resume unchanged or start fresh with the draft. A dedicated finish screen is still future work.
 4. **Change a rule and try again.** Switch from one to three silver per swing, keep the map, and replay. Replay starts with fresh resources and progress; it does not generate a new map.
 5. **Save and reopen.** The saved adventure contains the chosen hero, world, and rules. Saving progress partway through a run is separate and out of scope for the first slice.
 
@@ -85,7 +85,7 @@ Write a brief developer guide alongside the first checkpoint: how to run it, whe
 
 ## 9. What to test with families
 
-Use a short, uncoached session. Start with defaults and ask the family to “make a little adventure and play it.” Watch whether they discover Play, understand Regenerate, recognize mineable silver, and can return to change a rule without losing work. Ask what they would change next. A useful initial target is that a new family can reach play within two minutes and make one meaningful rules change without help. This is a target to test, not a promise.
+Use a short, uncoached session. Start with defaults and ask the family to “make a little adventure and play it.” Watch whether they discover Play, understand Reroll map, recognize mineable silver, and can return to change a rule without losing work. Ask what they would change next. A useful initial target is that a new family can reach play within two minutes and make one meaningful rules change without help. This is a target to test, not a promise.
 
 Technical checks should also cover the same seed and saved layout, invalid generation fallback, depletion and yield caps, one-time objective completion, replay resets, and exact save/reopen round trips. Do not count desktop delivery as verified until the packages actually launch and save on both platforms.
 

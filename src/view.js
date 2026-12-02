@@ -251,6 +251,7 @@ export function createView(host,world){
     loaded.delete(i);
   }
   return {
+    resize,
     changeSections({added,removed}){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },

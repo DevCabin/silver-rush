@@ -6,11 +6,25 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 `vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`. The Angry Chicken favicon lives in `public/favicon.svg`: Vite copies it into `dist/` and the standalone build embeds the same SVG so it needs no separate file.
 
-To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 05**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+
+## Checkpoint 06: Adventure Workshop
+
+The game opens in **Build your adventure**. The form has practical defaults so a family can press **Play adventure** without tuning anything. The map card previews the trail rather than trying to render an entire level.
+
+| Follow the flow | Where to look | What happens |
+| --- | --- | --- |
+| Change the hat, coat, counts, or yield | `index.html`, `src/main.js`: `draftRules()` | The form is the editable draft. Changing it alone never touches the active run. |
+| Press **Reroll map** | `src/main.js`: `paintMap()`, `src/world.js`: `trailX()` | Only the draft seed changes. The little SVG samples the same route that the world generator follows, without generating terrain or needing WebGL. |
+| Press **Play adventure** or **Start new run** | `src/main.js`: `begin()`, `src/sim.js`: `startRun()` | The draft seed and validated rules become a fresh run. WebGL initializes on first play, so opening the editor doesn't start the game. |
+| Press **Edit adventure** then **Resume current run** | `src/main.js`: `showSetup()` and `showGame()`; `src/input.js`: `setEnabled()` | The game loop stops and held inputs clear. Resume keeps the run's place, mined silver, and rules; it does not submit the form. |
+| Press **Replay** in the hunt | `src/main.js`: `begin(plan.seed, run.rules)` | Replay resets progress using the active map and rules, even if the editor holds a different draft. |
+
+**Try this:** Launch with up to three silver per swing, then edit the draft and reroll the map. Resume first and check that the in-game seed and yield are unchanged. Go back into the editor and start a new run. The new values should take effect and the score should be zero. This separation is also a starting point for saving adventures later.
 
 ## Checkpoint 05: Critter Mix
 
-Open **Customize adventure → Critters per level**. Set each of the five animals to 0–3, then choose **Play changes**. All zeros leave the same seeded trail and silver intact but remove every animal. **Replay** restores the applied mix; **Regenerate** changes the map, not the mix.
+In the workshop, open **Your rules → Critters per level**. Set each of the five animals to 0–3 before starting a run. All zeros leave the seeded trail and silver intact but remove every animal. **Replay** restores the applied mix; **Reroll map** changes only the draft map.
 
 1. In `src/main.js`, `draftRules()` reads the five form fields. The `critterCounts()` boundary in `src/rules.js` limits counts to whole numbers from zero to three and ignores unfamiliar types. Zero is intentional, not a missing value.
 2. In `src/world.js`, follow `CRITTER_HOMES` to `generateSection()`. Each animal has three reserved home slots split across Midwood and Silver Ridge. The seed determines the trail and therefore the world positions of those homes. Turning slots on or off never moves trees or ore, because every reserved home is clear even when empty.
@@ -34,13 +48,13 @@ Start with the pickaxe in slot 1. In Midwood, switch to the toy sword with **2**
 
 ## Checkpoint 03: Create and Play
 
-**Try the loop:** Open **Customize adventure**, choose a new hat and outfit, and compare them in the small preview. Pick **Up to 3 silver**, then click **Play changes**. Find the same first boulder you used at one silver per swing. It only starts with two silver, so the new setting empties it in one swing and adds exactly two. A three-silver boulder at Silver Ridge awards all three at once.
+**Try the loop:** In the workshop, choose a new hat and outfit, and compare them in the small preview. Pick **Up to 3 silver**, then start a new run. Find the same first boulder you used at one silver per swing. It only starts with two silver, so the new setting empties it in one swing and adds exactly two. A three-silver boulder at Silver Ridge awards all three at once.
 
 | Follow the action | File and symbol | Why it lives here |
 | --- | --- | --- |
 | Change a select box | `index.html`, `src/main.js`: `paintDraft()` | The form holds draft choices. The SVG preview shows them without changing a hunt in progress. |
 | Apply your recipe | `src/rules.js`: `adventureRules()` | The UI sends input; the rules boundary accepts only supported values and returns a frozen object. |
-| Start a fresh hunt | `src/main.js`: `begin()`, `src/sim.js`: `startRun()` | The run snapshots its rules. Applying a draft resets mined state on the same map. Replay uses applied rules, not draft edits; Regenerate swaps only the seed. |
+| Start a fresh hunt | `src/main.js`: `begin()`, `src/sim.js`: `startRun()` | The run snapshots its rules. Applying a draft resets mined state on the same map. Replay uses applied rules, not draft edits; Reroll map changes only the draft seed. |
 | See the new explorer | `src/view.js`: `dressHero()` | Swaps visible hat meshes and changes only the hero's copied coat material. Nothing about appearance changes collision or scoring. |
 | Mine silver | `src/sim.js`: `step()` | A valid swing awards the lesser of the selected yield and the node's remaining silver. Both the award and deduction use that same value. |
 
