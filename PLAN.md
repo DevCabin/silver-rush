@@ -38,9 +38,9 @@ The test of this idea is whether kids notice they can change how the game works.
 | Hero | Starter looks and six cosmetic unlocks, with a live preview | Hair, skin tones, accessories, and Surprise Me |
 | World | Four seeded Woodland route families with preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
-| Enemies | None | Five cartoon critters with 0–3 of each per level; later add readable strength presets and unlocks |
+| Enemies | Five cartoon critters with 0–10 of each per level | Add readable strength presets and unlocks |
 | Objective | Light the beacon (story), or gather 10 silver (classic) | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |
-| Resources | Silver only; 1 or 3 per swing | Wood and a small ore list; add 10 per swing as an optional tuning setting and allow objective targets to vary |
+| Resources | Silver only; 1, 3, 5, or 10 per swing | Wood and a small ore list; allow objective targets to vary |
 
 Keep the common choices visible. Put tuning controls behind a small **Rules** section. The first slice can expose the silver-yield toggle directly so families can discover the replay experiment. If a required tool or resource would be missing, keep the adventure playable and explain the reason for the default instead of showing a technical error.
 

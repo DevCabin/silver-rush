@@ -82,17 +82,17 @@
       <fieldset class="setup-card rules-card">
         <legend>3. Your rules</legend>
         <p class="goal-line"><strong>Goal:</strong> <span id="setup-goal">Find the lens, mine 4 silver, and light the beacon.</span></p>
-        <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option></select></div>
+        <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option><option value="5">Up to 5 silver</option><option value="10">Up to 10 silver</option></select><small>Earn up to this amount from one boulder. At 5 or 10, the trail-side Silver Ridge boulder holds a full swing.</small></div>
         <div class="critter-picker" role="group" aria-labelledby="critter-label">
           <strong id="critter-label">Critters per level</strong>
           <div class="critter-grid">
-            <label>Angry Chicken <input type="number" name="chicken" min="0" max="3" step="1" required value="1"></label>
-            <label>Grumpy Pig <input type="number" name="pig" min="0" max="3" step="1" required value="1"></label>
-            <label>Hungry Bear <input type="number" name="bear" min="0" max="3" step="1" required value="1"></label>
-            <label>Silly Goose <input type="number" name="goose" min="0" max="3" step="1" required value="1"></label>
-            <label>Sneaky Raccoon <input type="number" name="raccoon" min="0" max="3" step="1" required value="1"></label>
+            <label>Angry Chicken <input type="number" name="chicken" min="0" max="10" step="1" required value="1"></label>
+            <label>Grumpy Pig <input type="number" name="pig" min="0" max="10" step="1" required value="1"></label>
+            <label>Hungry Bear <input type="number" name="bear" min="0" max="10" step="1" required value="1"></label>
+            <label>Silly Goose <input type="number" name="goose" min="0" max="10" step="1" required value="1"></label>
+            <label>Sneaky Raccoon <input type="number" name="raccoon" min="0" max="10" step="1" required value="1"></label>
           </div>
-          <p>Choose 0–3 of each. All zeros make a peaceful hunt.</p>
+          <p>Choose 0–10 of each. All zeros make a peaceful hunt.</p>
         </div>
       </fieldset>
       <div class="launch-bar">

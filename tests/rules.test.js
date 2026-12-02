@@ -29,3 +29,27 @@ test('three-per-swing mines a full ridge node, but a smaller node cannot give ex
   mine(small);assert.equal(run.silver,2);
   mine(big);assert.equal(run.silver,5);
 });
+
+test('5 and 10 silver are real yields at the rich ridge boulder without moving terrain',()=>{
+  const basePlan=makePlan();
+  for(const silverPerSwing of [1,3,5,10]){
+    const rules=adventureRules({silverPerSwing});
+    assert.equal(rules.silverPerSwing,silverPerSwing);
+    const plan=makePlan(undefined,rules.critters,silverPerSwing);
+    const [rich,hidden]=plan.ores[2];
+    assert.deepEqual({...rich,amount:3},basePlan.ores[2][0]);
+    assert.deepEqual(hidden,basePlan.ores[2][1]);
+    assert.deepEqual(plan.ores[1],basePlan.ores[1]);
+    assert.equal(rich.amount,Math.max(3,silverPerSwing));
+    const run=startRun(plan,rules);
+    Object.assign(run,{x:rich.approachX,z:rich.z});
+    step(run,{use:true},STEP,plan,[],[rich]);
+    assert.equal(run.silver,silverPerSwing);
+    assert.equal(remainingAt(run,rich),rich.amount-silverPerSwing);
+    if(silverPerSwing>=3){
+      run.swing=0;
+      step(run,{use:true},STEP,plan,[],[rich]);
+      assert.equal(run.silver,silverPerSwing);
+    }
+  }
+});

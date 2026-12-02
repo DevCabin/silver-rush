@@ -113,7 +113,7 @@ function showSetup(){
 }
 function draftChoice(){return adventureChoice(choiceInput.value,clueInput.value);}
 function begin(seed,rules=draftRules(),chosen=draftChoice()){
-  const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters);
+  const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters,rules.silverPerSwing);
   if(!view){
     // The canvas needs a measured host, but setup should stay usable without WebGL.
     game.hidden=false;

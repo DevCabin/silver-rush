@@ -8,6 +8,19 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 10: Dense critter mixes and faster mining
+
+In **Your rules**, set each animal count from 0 to 10 and select 1, 3, 5, or 10 silver per swing. Defaults are unchanged. The two controls travel through the same workshop draft but change different parts of a new run:
+
+| Follow the change | What the code does |
+| --- | --- |
+| Submit the form | `index.html` exposes the choices; `draftRules()` in `src/main.js` passes numbers to `adventureRules()`. `src/rules.js` clamps whole animal counts and accepts only the four listed yields. |
+| Generate the critters | `generateSection()` in `src/world.js` keeps the first three authored slots per animal. `bonusHomes()` uses a separate seeded grid, skips trees, boulders, paths and the story nest, then selects the extra homes before filtering by the chosen counts. A bigger mix doesn't change the map or shift existing homes. The Trailhead stays empty. |
+| Swing the pickaxe | `makePlan()` gives the trail-side ridge boulder enough silver for the selected yield, without moving it or changing smaller deposits. `step()` in `src/sim.js` still mines the lower of the yield and what's left. The classic goal stays ten; the lantern still needs four. |
+| Edit, resume or replay | `begin()` passes the rules to world generation and snapshots them for the simulation. A paused run won't be affected by draft edits. Replay keeps its applied rules. |
+
+**Try this:** Choose The Silver Hunt, set ten chickens and the other animals to zero, and pick **Up to 10 silver**. One successful swing at the trail-side Silver Ridge boulder can finish the hunt. Mine a smaller boulder first and compare the amount it actually gives you.
+
 ## Checkpoint 09: Light the Lost Lantern
 
 Play **Light the Lost Lantern** from the workshop. Choose a broken lantern post or footprints as the clue. Find the lens in Midwood, gather at least four silver, then use the beacon on Silver Ridge. Finishing opens **Remix adventure**. **The Silver Hunt** is still in the adventure picker and still supports rerolls.
@@ -61,9 +74,9 @@ The game opens in **Build your adventure**. The form has practical defaults so a
 
 ## Checkpoint 05: Critter Mix
 
-In the workshop, open **Your rules → Critters per level**. Set each of the five animals to 0–3 before starting a run. All zeros leave the seeded trail and silver intact but remove every animal. **Replay** restores the applied mix; **Reroll map** changes only the draft map.
+In the workshop, open **Your rules → Critters per level**. Originally this checkpoint offered 0–3 per animal; Checkpoint 10 raises the limit to 10. All zeros leave the seeded trail and silver intact but remove every animal. **Replay** restores the applied mix; **Reroll map** changes only the draft map.
 
-1. In `src/main.js`, `draftRules()` reads the five form fields. The `critterCounts()` boundary in `src/rules.js` limits counts to whole numbers from zero to three and ignores unfamiliar types. Zero is intentional, not a missing value.
+1. In `src/main.js`, `draftRules()` reads the five form fields. The `critterCounts()` boundary in `src/rules.js` limits counts to whole numbers from zero to the current maximum and ignores unfamiliar types. Zero is intentional, not a missing value.
 2. In `src/world.js`, follow `CRITTER_HOMES` to `generateSection()`. Each animal has three reserved home slots split across Midwood and Silver Ridge. The seed determines the trail and therefore the world positions of those homes. Turning slots on or off never moves trees or ore, because every reserved home is clear even when empty.
 3. `src/animals.js` contains the new stats and labels. `animalModel()` in `src/view.js` builds the goose's long neck and the raccoon's face mask and striped tail. Both still use the same cartoon shoo effect and safe Trailhead boundary.
 

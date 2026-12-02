@@ -1,10 +1,11 @@
-import {critterCounts} from "./rules.js";
+import {critterCounts,CRITTER_KINDS,CRITTER_MAX,silverYield} from "./rules.js";
 export const WORLD_BOUNDS=Object.freeze({minX:-28,maxX:28,minZ:-21,maxZ:21});
 export const SECTION_SIZE=14;
 export const SECTION_COUNT=3;
 export const LOOK_AHEAD=10.75;
 export const MINING_GOAL=10;
 export const DEFAULT_SEED=10429;
+export const LANTERN_NEST=Object.freeze({x:-6.2,z:4.8});
 export const LABELS=["Trailhead","Midwood","Silver Ridge"];
 // Shapes and palettes change together. The seed varies each shape a little.
 const LAYOUTS=[
@@ -32,7 +33,7 @@ export function nextMapSeed(previous,candidate){
   // A reroll always changes the route family, no matter how unlucky the draw.
   return layoutIndex(seed)===layoutIndex(previous)?(seed+1)>>>0:seed;
 }
-export function makePlan(seed=DEFAULT_SEED,critters=undefined){
+export function makePlan(seed=DEFAULT_SEED,critters=undefined,silverPerSwing=1){
   const rng=random(seed,111),layout=LAYOUTS[layoutIndex(seed)];
   const anchors=layout.anchors.map(x=>x+Math.round((rng()-.5)*4));
   const plan={seed:seed>>>0,bounds:WORLD_BOUNDS,layout,anchors,critters:critterCounts(critters),goal:MINING_GOAL};
@@ -50,7 +51,9 @@ export function makePlan(seed=DEFAULT_SEED,critters=undefined){
     slots.flatMap(([section,z,offset],slot)=>section===i?
       [{id:i+':'+kind+':'+slot,kind,z,x:clamp(trailX(plan,i,z)+offset,-26,26),slot}]:[])));
   plan.ores=[[],...[1,2].map(i=>{
-    const visible=oreSite(plan,i,0,i+1,false);
+    // A rich ridge boulder makes the higher settings meaningful without changing the map.
+    const amount=i===2?Math.max(i+1,silverYield(silverPerSwing)):i+1;
+    const visible=oreSite(plan,i,0,amount,false);
     return [visible,oreSite(plan,i,1,i+1,true,visible)];
   })];
   return plan;
@@ -137,11 +140,42 @@ function oreSite(plan,i,j,amount,hidden,visible){
   }
   throw new Error("No valid silver site in Woodland section "+i);
 }
+// Bonus homes fit into the landscape after trees and ore are placed. Lay out
+// every bonus slot in a fixed order, then apply counts, so other homes never move.
+function bonusHomes(plan,i,trees){
+  if(i===0||CRITTER_KINDS.every(kind=>plan.critters[kind]<=CRITTER_HOMES[kind].length))return [];
+  const rng=random(plan.seed,150+i),top=sectionTop(i),candidates=[];
+  for(let row=0;row<5;row++){
+    for(let col=0;col<25;col++){
+      candidates.push({x:-25.2+col*2.1,z:top-2-row*2.4});
+    }
+  }
+  for(let j=candidates.length-1;j>0;j--){
+    const k=Math.floor(rng()*(j+1));
+    [candidates[j],candidates[k]]=[candidates[k],candidates[j]];
+  }
+  const ore=plan.ores[i],reserved=[...plan.homes.flat(),LANTERN_NEST];
+  const open=candidates.filter(({x,z})=>
+    !nearTrail(plan,x,z,3.35)&&
+    reserved.every(home=>Math.hypot(x-home.x,z-home.z)>=2.25)&&
+    trees.every(tree=>Math.hypot(x-tree.x,z-tree.z)>tree.radius+.58)&&
+    ore.every(o=>Math.hypot(x-o.x,z-o.z)>o.radius+.8&&
+      distanceToSegment(x,z,trailX(plan,i,o.z),o.z,o.approachX,o.z)>1.65));
+  const homes=[];
+  for(const [kindIndex,kind] of CRITTER_KINDS.entries()){
+    for(let slot=CRITTER_HOMES[kind].length;slot<CRITTER_MAX;slot++){
+      if(1+(slot+kindIndex)%2!==i)continue;
+      const site=open[homes.length];
+      if(!site)throw new Error("No valid bonus critter home in Woodland section "+i);
+      homes.push({...site,id:i+':'+kind+':'+slot,kind,slot});
+    }
+  }
+  return homes;
+}
 export function generateSection(plan,i){
   if(!Number.isInteger(i)||i<0||i>=SECTION_COUNT)throw new RangeError("Invalid Woodland section");
   const rng=random(plan.seed,i),top=sectionTop(i),bottom=top-SECTION_SIZE;
   const path=plan.routes[i],ores=plan.ores[i],homes=plan.homes[i],glade=plan.glades[i];
-  const enemies=homes.filter(home=>home.slot<plan.critters[home.kind]);
   const keepClear=[...plan.ores.flat(),...plan.homes.flat()];
   const trees=ores.flatMap(o=>o.grove??[]),grove=trees.slice(),flowers=[],stones=[],signs=[];
   function canPlant(x,z){
@@ -167,6 +201,7 @@ export function generateSection(plan,i){
   }
   for(const o of ores)stones.push([o.x-1.1,o.z+.5],[o.x+.97,o.z-.39]);
   signs.push([trailX(plan,i,top-1.3)-1.22,top-1.3]);
+  const enemies=[...homes,...bonusHomes(plan,i,trees)].filter(home=>home.slot<plan.critters[home.kind]);
   return {i,top,bottom,path,trees,ores,flowers,stones,signs,enemies,glade};
 }
 export function createStreamer(plan,build=generateSection){

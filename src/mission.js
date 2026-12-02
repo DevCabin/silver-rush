@@ -1,4 +1,4 @@
-import {DEFAULT_SEED,trailX} from "./world.js";
+import {DEFAULT_SEED,LANTERN_NEST,trailX} from "./world.js";
 
 export const LANTERN_SEED=DEFAULT_SEED;
 export const REPAIR_SILVER=4;
@@ -18,7 +18,7 @@ export function lanternMission(plan,choice){
   const side=Math.sign(stash.x-center);
   const lens={x:stash.approachX-side*.05,z:stash.z};
   const fork={x:center+side*1.25,z:lens.z,side};
-  const nest={x:-6.2,z:4.8}; // Fern Switchbacks; a clear spot beyond the lens.
+  const nest={...LANTERN_NEST};
   const beaconZ=-19.2;
   return {lens,fork,nest,beacon:{x:trailX(plan,2,beaconZ),z:beaconZ},clue:choice.clue};
 }

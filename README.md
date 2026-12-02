@@ -1,5 +1,5 @@
 # Silver Rush
-## Checkpoint 09: Light the Lost Lantern
+## Checkpoint 10: More ways to tune the Woodland
 
 A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woodland builds nearby sections as you walk. Play a short story mission or the original ten-silver hunt. This is a browser prototype, not a native desktop installer.
 
@@ -7,7 +7,7 @@ A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woo
 
 Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL 2-capable browser.
 
-1. In **Build your adventure**, choose **Light the Lost Lantern** with a signpost or tracks, or choose **The Silver Hunt** for the rerollable original. Pick a hero, mining rate, and 0–3 of each critter. All zeros make a peaceful hunt.
+1. In **Build your adventure**, choose **Light the Lost Lantern** with a signpost or tracks, or choose **The Silver Hunt** for the rerollable original. Pick a hero, 1, 3, 5, or 10 silver per swing, and 0–10 of each critter. All zeros make a peaceful hunt. At 5 or 10, the trail-side Silver Ridge boulder holds a full swing; smaller boulders still pay only what they contain.
 2. Choose **Play adventure** to start at the Trailhead.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 

@@ -41,7 +41,7 @@ test("clue choice changes the direction hint but keeps the lens reachable on the
 });
 test("nest relocates one enabled goose, respects peaceful settings, and leaves classic unchanged",()=>{
   assert.equal(lanternMission(plan,adventureChoice("classic","tracks")),null);
-  for(const count of [0,1,2,3]){
+  for(const count of [0,1,2,3,10]){
     const p=makePlan(LANTERN_SEED,{goose:count});
     const story=lanternMission(p,choice);
     const stream=createStreamer(p,(p,i)=>storySection(generateSection(p,i),story,p.critters));
