@@ -84,6 +84,10 @@ Mine a little silver, open **Edit adventure → Wardrobe** and unlock **Sunrise*
 
 **Try this:** Mine a two-silver boulder with **Up to 3 silver**. You should see two silver both in the hunt and in the Wardrobe. Replay, mine it again, then unlock Sunrise. The wallet drops from four to one while the current hunt still shows two. Reload: the dye and one unspent silver are still in the workshop.
 
+### Reading the upgrade icons
+
+The shop uses garment silhouettes, not color dots. In `src/wardrobe-ui.js`, `shopIcon()` copies the current look, applies just the upgrade being shown, and calls the same `lookColors()` used by the hero preview. That lets a hat dye preview on the current hat shape and a clothing dye preview on the current jacket or vest. It never changes the player's real look or wallet. Selecting a different style redraws the shop icons; purchasing still goes through `unlockItem()`. The SVGs are decorative because each row already names the upgrade, category, and price.
+
 ## Checkpoint 06: Adventure Workshop
 
 The game opens in **Build your adventure**. The form has practical defaults so a family can press **Play adventure** without tuning anything. The map card previews the trail rather than trying to render an entire level.

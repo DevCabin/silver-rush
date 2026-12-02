@@ -2,6 +2,32 @@ import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,loadWardrobe,saveWardr
 
 const cssColor=n=>"#"+n.toString(16).padStart(6,"0");
 const category={hat:"Hat",hatColor:"Hat color",outfit:"Clothing color",outfitType:"Clothing style"};
+// Each entry has a silhouette, then a few strokes that still read at small sizes.
+const garmentArt={
+  explorer:["M4 24q0-2 3-3l5-1 2-10q1-3 5-3h10q4 0 5 3l2 10 5 1q3 1 3 3 0 5-20 5T4 24Z","M13 18q11 4 22 0"],
+  cap:["M6 23v-4a14 14 0 0 1 28 0v1l8 3q3 2 0 5c-4 2-12-2-17-2H9q-3 0-3-3Z","M8 20h24M21 8q-5 5-5 12"],
+  beanie:["M10 24v-5a14 14 0 0 1 28 0v5l1 4q0 3-4 3H13q-4 0-4-3Z M20 7a4 4 0 1 1 8 0a4 4 0 1 1-8 0Z","M10 23h28M17 26v3m7-3v3m7-3v3"],
+  bucket:["M9 25l5-16h20l5 16 4 5q-19 6-38 0Z","M11 21q13 4 26 0M9 26q15 4 30 0"],
+  jacket:["M17 7q7 6 14 0l10 5 4 10-8 4-3-7v17H14V19l-3 7-8-4 4-10Z","m17 7 7 12 7-12M24 19v17m-7-10h4m6 0h4"],
+  vest:["M15 7h5l4 9 4-9h5l2 10 3 4v15H10V21l3-4Z","M24 16v20m-10-13h7v6h-7Zm13 0h7v6h-7Z"]
+};
+function shopIcon(item,look){
+  const next={...look,[item.slot]:item.id},colors=lookColors(next);
+  const isHat=item.slot==="hat"||item.slot==="hatColor",shape=isHat?next.hat:next.outfitType;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 48 42");
+  svg.setAttribute("class","shop-icon");
+  svg.setAttribute("aria-hidden","true");
+  svg.dataset.garment=shape;
+  for(const [i,outline] of garmentArt[shape].entries()){
+    const path=document.createElementNS(svg.namespaceURI,"path");
+    path.setAttribute("d",outline);
+    path.setAttribute("fill",i?"none":cssColor(isHat?colors.hat:colors.outfit));
+    path.setAttribute("class",i?"shop-icon-detail":"shop-icon-body");
+    svg.append(path);
+  }
+  return svg;
+}
 export function createWardrobeUI(editor,preview){
   const get=id=>document.getElementById(id);
   const balance=get("wardrobe-balance"),wallet=get("game-wallet"),shop=get("wardrobe-shop");
@@ -34,15 +60,13 @@ export function createWardrobeUI(editor,preview){
     const rows=SHOP.map(item=>{
       const li=document.createElement("li"),label=document.createElement("div"),name=document.createElement("strong");
       label.className="shop-item";
-      if(item.color!==undefined){
-        const swatch=document.createElement("span");
-        swatch.className="shop-swatch";swatch.style.backgroundColor=cssColor(item.color);
-        swatch.setAttribute("aria-hidden","true");name.append(swatch);
-      }
-      name.append(item.name);
+      name.textContent=item.name;
       const detail=document.createElement("small");
       detail.textContent=category[item.slot]+" · "+item.cost+" silver";
-      label.append(name,detail);li.append(label);
+      label.append(name,detail);
+      const identity=document.createElement("div");
+      identity.className="shop-identity";
+      identity.append(shopIcon(item,state.look),label);li.append(identity);
       if(state.owned.includes(item.key)){
         const owned=document.createElement("span");
         owned.className="shop-owned";owned.textContent="Unlocked";li.append(owned);
@@ -72,7 +96,7 @@ export function createWardrobeUI(editor,preview){
   }
   for(const slot of SLOTS)select[slot].addEventListener("change",()=>{
     const look=normalizeLook(Object.fromEntries(SLOTS.map(slot=>[slot,select[slot].value])),state.owned);
-    update({...state,look});refreshChoices();
+    update({...state,look});refreshChoices();paintShop();
   });
   if(!storage)saveWarning.hidden=false;
   refreshChoices();paintBalances();paintShop();
