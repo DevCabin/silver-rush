@@ -11,4 +11,4 @@ const html=await readFile("index.html","utf8");
 const page=html.replace("</head>",()=>"<style>"+css+"</style></head>")
   .replace(/<script type="module" src="\/src\/main\.js"><\/script>/,
     ()=>"<script>"+script.replace(/<\/script/gi,"<\\/script")+"</script>");
-await writeFile("Silver-Rush-02-Generated-Woodland.html",page);
+await writeFile("Silver-Rush-03-Create-and-Play.html",page);

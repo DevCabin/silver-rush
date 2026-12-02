@@ -3,11 +3,14 @@ import {createInput} from "./input.js";
 import {createStreamer,districtAt,makePlan,SECTION_COUNT} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
+import {adventureRules} from "./rules.js";
 
 const feedback=document.querySelector("#feedback"),score=document.querySelector("#score");
 const district=document.querySelector("#district"),telemetry=document.querySelector("#world-info");
 const replay=document.querySelector("#replay"),reroll=document.querySelector("#regenerate");
 const mine=document.querySelector("#mine");
+const creator=document.querySelector("#creator"), editor=document.querySelector("#creator-form");
+const applied=document.querySelector("#applied"), preview=document.querySelector("#hero-preview");
 try {
   let plan=makePlan(),stream=createStreamer(plan),run=startRun(plan);
   const view=createView(document.querySelector("#view"),plan);
@@ -39,11 +42,29 @@ try {
       near?messages.empty:"Follow the trail to the sparkling boulders.");
   }
   function clearTime(){carry=0;last=performance.now();queued=false;}
-  function begin(seed){
-    plan=makePlan(seed);stream=createStreamer(plan);run=startRun(plan);
+  function begin(seed,rules=run.rules){
+    plan=makePlan(seed);stream=createStreamer(plan);run=startRun(plan,rules);
     input.clear();notice=0;active=[];view.reset();clearTime();
-    syncSections();paint(null);view.draw(run,0,null);
+    syncSections();paint(null);paintApplied();view.draw(run,0,null);
   }
+  function draftRules(){
+    const values=new FormData(editor);
+    return adventureRules({hat:values.get("hat"),outfit:values.get("outfit"),silverPerSwing:Number(values.get("yield"))});
+  }
+  function paintDraft(){
+    const draft=draftRules();preview.dataset.hat=draft.hat;preview.dataset.outfit=draft.outfit;
+  }
+  function paintApplied(){
+    setText(applied,"Active rule: up to "+run.rules.silverPerSwing+" silver per swing");
+  }
+  editor.addEventListener("change",paintDraft);
+  editor.addEventListener("submit",event=>{
+    event.preventDefault();
+    begin(plan.seed,draftRules());
+    creator.open=false;
+    creator.querySelector("summary").focus();
+  });
+  paintDraft();paintApplied();
   replay.addEventListener("click",()=>begin(plan.seed));
   reroll.addEventListener("click",()=>{
     let next=crypto.getRandomValues(new Uint32Array(1))[0];
@@ -77,6 +98,7 @@ try {
   error.hidden=false;
   error.textContent="The 3D view could not start. Try opening this in a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
   replay.disabled=true;reroll.disabled=true;mine.disabled=true;
+  editor.querySelectorAll("select,button").forEach(b=>b.disabled=true);
   document.querySelectorAll("[data-dir]").forEach(b=>b.disabled=true);
   console.error(err);
 }

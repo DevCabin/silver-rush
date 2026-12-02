@@ -2,6 +2,22 @@
 
 This is a living guide. Each checkpoint adds the reason for the change, a small experiment you can try, and a way to tell whether it worked. You do not need to write the boilerplate from scratch.
 
+## Checkpoint 03: Create and Play
+
+**Try the loop:** Open **Customize adventure**, choose a new hat and outfit, and compare them in the small preview. Pick **Up to 3 silver**, then click **Play changes**. Find the same first boulder you used at one silver per swing. It only starts with two silver, so the new setting empties it in one swing and adds exactly two. A three-silver boulder at Silver Ridge awards all three at once.
+
+| Follow the action | File and symbol | Why it lives here |
+| --- | --- | --- |
+| Change a select box | `index.html`, `src/main.js`: `paintDraft()` | The form holds draft choices. The SVG preview shows them without changing a hunt in progress. |
+| Apply your recipe | `src/rules.js`: `adventureRules()` | The UI sends input; the rules boundary accepts only supported values and returns a frozen object. |
+| Start a fresh hunt | `src/main.js`: `begin()`, `src/sim.js`: `startRun()` | The run snapshots its rules. Applying a draft resets mined state on the same map. Replay uses applied rules, not draft edits; Regenerate swaps only the seed. |
+| See the new explorer | `src/view.js`: `dressHero()` | Swaps visible hat meshes and changes only the hero's copied coat material. Nothing about appearance changes collision or scoring. |
+| Mine silver | `src/sim.js`: `step()` | A valid swing awards the lesser of the selected yield and the node's remaining silver. Both the award and deduction use that same value. |
+
+**Developer experiment:** In `tests/rules.test.js`, trace the test that awards two from a small node and three from a big one. Predict what would happen if `step()` added `silverPerSwing` to the score directly. Run the test, try the change, then revert it. The cap is what prevents a family from creating silver that wasn't in the map.
+
+The editor is ordinary HTML now; there is no save-to-disk project file or native installer yet. Don't add public sharing or account setup just to try a different recipe.
+
 ## Checkpoint 02: Generated Woodland
 
 **Play first:** open `Silver-Rush-02-Generated-Woodland.html`. You start with one section nearby, and the bottom line shows the seed and loaded section count. Follow the trail, mine one silver, walk back to the Trailhead, and return. The node still has one less silver. **Replay** keeps that seed and starts a fresh run. **Regenerate** rolls a new one. The three areas together contain four nodes and ten silver. No enemies, editor, saved projects, or desktop wrapper yet.

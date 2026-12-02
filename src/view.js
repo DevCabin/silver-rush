@@ -1,6 +1,7 @@
 import * as T from "three";
 import {framing,follow} from "./camera.js";
 import {remainingAt,SWING_TIME} from "./sim.js";
+import {OUTFITS} from "./rules.js";
 const TAU=Math.PI*2;
 const pigment=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.87,...extra});
 const mat={
@@ -70,19 +71,37 @@ function makeForest(scene,trees){
 }
 function makeHero(scene){
   const g=new T.Group();scene.add(g);
-  mesh(g,ball,mat.coat,0,.59,0,.32,.36,.25);
+  const coat=mat.coat.clone();
+  mesh(g,ball,coat,0,.59,0,.32,.36,.25);
   mesh(g,ball,mat.hat,0,.74,-.22,.22,.21,.12);
   mesh(g,ball,mat.cream,0,.98,0,.252,.255,.235);
-  mesh(g,ball,mat.hat,0,1.16,0,.39,.06,.35);
-  mesh(g,ball,mat.hat,0,1.23,-.015,.26,.16,.24);
+  const hats=Object.fromEntries(["explorer","cap","beanie"].map(name=>{
+    const h=new T.Group();g.add(h);return [name,h];
+  }));
+  mesh(hats.explorer,ball,mat.hat,0,1.16,0,.39,.06,.35);
+  mesh(hats.explorer,ball,mat.hat,0,1.23,-.015,.26,.16,.24);
+  const cap=pigment(0xe25864);
+  mesh(hats.cap,ball,cap,0,1.2,-.025,.275,.14,.23);
+  mesh(hats.cap,ball,cap,0,1.155,.21,.225,.038,.23);
+  const knit=pigment(0x875ccc);
+  mesh(hats.beanie,ball,knit,0,1.24,0,.263,.19,.246);
+  mesh(hats.beanie,ball,knit,0,1.15,0,.279,.057,.259);
+  mesh(hats.beanie,ball,mat.cream,0,1.43,0,.083);
   for(const x of [-.085,.085]) mesh(g,ball,mat.boots,x,1,.212,.026,.035,.019);
   const legs=[-.145,.145].map(x=>mesh(g,ball,mat.boots,x,.19,.05,.115,.165,.15));
   const arm=new T.Group();arm.position.set(.3,.77,.02);g.add(arm);
   mesh(arm,ball,mat.cream,.035,-.15,0,.115,.19,.12);
   const handle=mesh(arm,block,mat.bark,.03,-.19,.13,.055,.55,.06);handle.rotation.x=.73;
   const head=mesh(arm,block,mat.boulder,.03,.01,.28,.32,.082,.091);head.rotation.z=.2;
-  mesh(g,ball,mat.coat,-.31,.63,.07,.105,.18,.112);
-  return {g,legs,arm};
+  mesh(g,ball,coat,-.31,.63,.07,.105,.18,.112);
+  let last=null;
+  function dressHero(rules){
+    if(rules===last)return;
+    last=rules;
+    coat.color.setHex(OUTFITS[rules.outfit]);
+    for(const [name,part] of Object.entries(hats))part.visible=name===rules.hat;
+  }
+  return {g,legs,arm,dressHero};
 }
 function makeOre(scene,o){
   const g=new T.Group();g.position.set(o.x,0,o.z);scene.add(g);
@@ -175,6 +194,7 @@ export function createView(host,world){
     sun.position.set(focus.x-6,12,focus.z+5);
     cam.position.set(focus.x,14,focus.z+13);
     cam.lookAt(focus.x,0,focus.z);
+    hero.dressHero(run.rules);
     hero.g.position.set(run.x,0,run.z);hero.g.rotation.y=run.heading;
     const stride=run.walking?Math.sin(phase*14)*.09:0;
     hero.legs[0].position.z=.05+stride;hero.legs[1].position.z=.05-stride;

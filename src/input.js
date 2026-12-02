@@ -10,7 +10,7 @@ export function createInput(root=document){
   function keyDown(event){
     if(event.target?.closest?.("input, select, textarea, [contenteditable]")) return;
     if(directions[event.code]){event.preventDefault();keys.add(event.code);}
-    if(mining.has(event.code) && !(event.code==="Space" && event.target?.closest?.("button"))){event.preventDefault();if(!event.repeat) wantsMine=true;}
+    if(mining.has(event.code) && !(event.code==="Space" && event.target?.closest?.("button, summary"))){event.preventDefault();if(!event.repeat) wantsMine=true;}
   }
   function keyUp(event){keys.delete(event.code);}
   window.addEventListener("keydown",keyDown);

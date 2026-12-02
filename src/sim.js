@@ -1,4 +1,5 @@
 import {makePlan} from "./world.js";
+import {adventureRules} from "./rules.js";
 
 export const STEP=1/120;
 export const SPEED=4.2;
@@ -8,9 +9,9 @@ export const SWING_TIME=.28;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-export function startRun(plan=makePlan()){
+export function startRun(plan=makePlan(),rules=undefined){
   return {x:plan.spawn.x,z:plan.spawn.z,heading:Math.PI,walking:false,
-    silver:0,oreLeft:new Map(),swing:0,result:"start"};
+    rules:adventureRules(rules),silver:0,oreLeft:new Map(),swing:0,result:"start"};
 }
 export function remainingAt(run,node){return run.oreLeft.get(node.id)??node.amount;}
 export function nearestOre(run,ores){
@@ -43,10 +44,12 @@ export function step(run,input,dt,plan,blockers,ores){
     if(!node)run.result="far";
     else if(!remainingAt(run,node))run.result="empty";
     else {
-      const left=remainingAt(run,node)-1;
+      const available=remainingAt(run,node);
+      const gained=Math.min(available,run.rules.silverPerSwing);
+      const left=available-gained;
       run.oreLeft.set(node.id,left);
       run.swing=SWING_TIME;
-      run.silver++;
+      run.silver+=gained;
       run.heading=Math.atan2(node.x-run.x,node.z-run.z);
       run.result=run.silver>=plan.goal?"done":left?"hit":"depleted";
     }

@@ -30,3 +30,15 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .reset.primary{background:#4b6250;border-color:#b8cf9c}
 .world-info{font-size:.82rem;color:#c4d7c8;margin:.65rem 0 0;font-variant-numeric:tabular-nums}
 @media (max-width:430px){.actions{gap:5px}.actions button{padding:7px}.masthead{align-items:center}}
+.creator{margin-bottom:12px;padding:9px 13px;border:1px solid #6d9184;border-radius:12px;background:#224744}
+.creator summary{cursor:pointer;font-weight:750;width:max-content;max-width:100%;padding:3px 0}
+.creator summary:focus-visible,.creator select:focus-visible{outline:3px solid #ffdf82;outline-offset:3px}
+.creator form{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding-top:9px}
+.creator-field{display:grid;gap:4px;font-size:.84rem;color:#f3efd9}
+.creator select{border:1px solid #799f90;border-radius:7px;background:#173637;color:#fff8d9;font:inherit;min-height:40px;padding:4px 8px}
+.creator form p{margin:0;font-size:.8rem;color:#c4d7c8;flex-basis:100%}
+#hero-preview{width:56px;height:56px;flex:none}
+#hero-preview .hat{display:none}
+#hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie{display:block}
+.preview-coat{fill:#2ca99b}#hero-preview[data-outfit=berry] .preview-coat{fill:#b84182}#hero-preview[data-outfit=blue] .preview-coat{fill:#477bc4}
+#applied{margin-top:3px}

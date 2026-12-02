@@ -4,15 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173637">
-  <meta name="description" content="Silver Rush: explore a Woodland generated as you walk.">
-  <title>Silver Rush · Generated Woodland</title>
+  <meta name="description" content="Silver Rush: customize a hero, choose a mining rule, and explore Woodland.">
+  <title>Silver Rush · Silver Hunt</title>
 </head>
 <body>
 <main class="shell">
   <header class="masthead">
-    <div><div class="eyebrow">FIELD TEST &nbsp; 02</div><h1>Silver Rush<span>.</span></h1></div>
+    <div><div class="eyebrow">FIELD TEST &nbsp; 03</div><h1>Silver Rush<span>.</span></h1></div>
     <div class="actions"><button type="button" id="replay" class="reset">Replay</button><button type="button" id="regenerate" class="reset primary">Regenerate</button></div>
   </header>
+  <details id="creator" class="creator">
+    <summary>Customize adventure</summary>
+    <form id="creator-form">
+      <svg id="hero-preview" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="30" fill="#173637"/>
+        <path class="preview-coat" d="M12 55c1-12 9-18 20-18s19 6 20 18z"/>
+        <circle cx="32" cy="30" r="12" fill="#ffd49b"/>
+        <circle cx="28" cy="32" r="1.4" fill="#3a3037"/><circle cx="36" cy="32" r="1.4" fill="#3a3037"/>
+        <path class="hat explorer" d="M22 25c0-6 2-11 10-11s10 5 10 11h6v5H16v-5z" fill="#f3ab3a"/>
+        <path class="hat cap" d="M20 26c0-7 4-11 12-11s11 5 11 11h7v4H20z" fill="#e25864"/>
+        <path class="hat beanie" d="M20 29v-6a12 12 0 0 1 24 0v6z" fill="#875ccc"/>
+        <circle class="hat beanie" cx="32" cy="11" r="4" fill="#ffd49b"/>
+      </svg>
+      <div class="creator-field"><label for="creator-hat">Hat</label><select id="creator-hat" name="hat"><option value="explorer">Explorer</option><option value="cap">Trail cap</option><option value="beanie">Beanie</option></select></div>
+      <div class="creator-field"><label for="creator-outfit">Outfit</label><select id="creator-outfit" name="outfit"><option value="teal">Teal</option><option value="berry">Berry</option><option value="blue">Blue</option></select></div>
+      <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option></select></div>
+      <button class="mine" type="submit">Play changes</button>
+      <p>Play changes restarts the hunt on this same map.</p>
+    </form>
+  </details>
   <section class="stage" aria-label="Woodland trail">
     <div id="view" class="view"></div>
     <div class="hud">
@@ -34,6 +54,7 @@
     </div>
   </footer>
   <p class="world-info" id="world-info">Woodland planning…</p>
+  <p class="world-info" id="applied">Active rule: up to 1 silver per swing</p>
 </main>
 <script type="module" src="/src/main.js"></script>
 </body>
