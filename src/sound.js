@@ -73,6 +73,13 @@ export function createSound(button){
       rustle(t,.05,1850,.12);
       tone(1230,910,t,.105,.16,"triangle");tone(1860,1650,t+.016,.14,.08);
     }
+    if(kind==="lens"){tone(720,980,t,.09,.14);tone(1180,1180,t+.08,.14,.09);}
+    if(kind==="lit"){
+      rustle(t,.05,1040,.13);
+      tone(392,392,t+.035,.16,.15,"triangle");
+      tone(523,523,t+.13,.18,.12);
+      tone(784,784,t+.24,.26,.11);
+    }
     if(kind==="shooHit"){
       rustle(t,.075,880,.13);tone(320,190,t,.09,.10,"triangle");
     }

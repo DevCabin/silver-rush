@@ -3,7 +3,7 @@
 
 **Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, silver-funded Wardrobe, five configurable Woodland critters, and four Woodland route families with hidden silver are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
-**First playable milestone:** The Silver Hunt.
+**First playable milestone:** The Silver Hunt. **Current playtest:** Light the Lost Lantern, with a signpost or footprints as the family’s first clue choice.
 
 ## 1. Product brief
 
@@ -39,7 +39,7 @@ The test of this idea is whether kids notice they can change how the game works.
 | World | Four seeded Woodland route families with preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
 | Enemies | None | Five cartoon critters with 0–3 of each per level; later add readable strength presets and unlocks |
-| Objective | Gather 10 silver | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |
+| Objective | Light the beacon (story), or gather 10 silver (classic) | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |
 | Resources | Silver only; 1 or 3 per swing | Wood and a small ore list; add 10 per swing as an optional tuning setting and allow objective targets to vary |
 
 Keep the common choices visible. Put tuning controls behind a small **Rules** section. The first slice can expose the silver-yield toggle directly so families can discover the replay experiment. If a required tool or resource would be missing, keep the adventure playable and explain the reason for the default instead of showing a technical error.

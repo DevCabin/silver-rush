@@ -169,7 +169,7 @@ export function generateSection(plan,i){
   signs.push([trailX(plan,i,top-1.3)-1.22,top-1.3]);
   return {i,top,bottom,path,trees,ores,flowers,stones,signs,enemies,glade};
 }
-export function createStreamer(plan){
+export function createStreamer(plan,build=generateSection){
   let active=new Map();
   return { update(z){
     const retain=sectionsNear(z),added=[],removed=[];
@@ -177,7 +177,7 @@ export function createStreamer(plan){
       if(!retain.includes(i)){removed.push(section);active.delete(i);}
     }
     for(const i of retain)if(!active.has(i)){
-      const section=generateSection(plan,i);active.set(i,section);added.push(section);
+      const section=build(plan,i);active.set(i,section);added.push(section);
     }
     return {added,removed,sections:[...active.values()].sort((a,b)=>a.i-b.i)};
   }};

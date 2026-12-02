@@ -12,7 +12,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export function startRun(plan=makePlan(),rules=undefined){
   return {x:plan.spawn.x,z:plan.spawn.z,heading:Math.PI,walking:false,
-    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:"",effect:null};
+    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:"",effect:null,lensFound:false,lanternLit:false};
 }
 export function remainingAt(run,node){return run.oreLeft.get(node.id)??node.amount;}
 export function nearestOre(run,ores){

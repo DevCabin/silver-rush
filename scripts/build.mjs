@@ -12,4 +12,4 @@ const icon=await readFile("public/favicon.svg","utf8");
 const page=html.replace('href="/favicon.svg"','href="data:image/svg+xml,'+encodeURIComponent(icon)+'"').replace("</head>",()=>"<style>"+css+"</style></head>")
   .replace(/<script type="module" src="\/src\/main\.js"><\/script>/,
     ()=>"<script>"+script.replace(/<\/script/gi,"<\\/script")+"</script>");
-await writeFile("Silver-Rush-08-Wild-Woodland.html",page);
+await writeFile("Silver-Rush-09-Lost-Lantern.html",page);

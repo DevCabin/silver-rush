@@ -45,8 +45,8 @@ export function updateAnimals(run,animals,dt,blockers,spawn){
     animal.flash=Math.max(0,animal.flash-dt);
     if(animal.hp<=0)continue;
     const spec=ANIMALS[animal.kind], home={x:animal.homeX,z:animal.homeZ};
-    const chasing=run.z<TRAILHEAD-.25&&distance(run,home)<LEASH&&
-      distance(animal,run)<(animal.alert?spec.notice+1:spec.notice);
+    const chasing=run.z<TRAILHEAD-.25&&distance(run,home)<(animal.nesting?3.0:LEASH)&&
+      distance(animal,run)<(animal.nesting?2.75:animal.alert?spec.notice+1:spec.notice);
     animal.alert=chasing;
     advance(animal,chasing?run:home,chasing?spec.speed:1.6,dt,blockers);
     if(!chasing||run.guard>0||distance(animal,run)>spec.radius+.43)continue;

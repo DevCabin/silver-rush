@@ -8,6 +8,21 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 09: Light the Lost Lantern
+
+Play **Light the Lost Lantern** from the workshop. Choose a broken lantern post or footprints as the clue. Find the lens in Midwood, gather at least four silver, then use the beacon on Silver Ridge. Finishing opens **Remix adventure**. **The Silver Hunt** is still in the adventure picker and still supports rerolls.
+
+| Follow the code | What to look for |
+| --- | --- |
+| `src/mission.js`: `adventureChoice()`, `lanternMission()` | The workshop describes the next run. The story uses the stable Fern Switchbacks seed. The lens shares the clear approach to Midwood's hidden boulder; the beacon sits at the end of the trail. The clue changes, not the destination. |
+| `src/main.js`: `begin()`, `syncSections()`, `frame()` | Play snapshots the mission and rules. The streamer still loads nearby sections as needed; `storySection()` moves an enabled goose without changing the requested count. The action button picks up or lights the nearby story object before falling back to the equipped tool. |
+| `src/mission.js`: `useStory()` | This is the rule you can test without graphics: proximity, lens, four silver, then light the beacon once. A premature interaction tells you what's missing. Progress stays in the run when you edit and resume, but resets when you start over. Silver still goes to the wardrobe. |
+| `src/mission-view.js` and `src/sound.js` | The clue, lens, and beacon are built from small reusable meshes. When `lanternLit` flips, the view warms a point light and expands a gold ring; a short success sound plays once. Replaying disposes the old scene parts. |
+
+**Try this:** Turn critters off and play with the signpost. After finishing, choose **Remix adventure**, switch to tracks, and hand over the controls. The replay starts unlit without erasing the wardrobe. In `tests/mission.test.js`, find the checks that prevent lighting with only one of the two required parts.
+
+**Still to learn:** Which clue does a child notice without prompting? Does seeing the dark beacon at the start help them understand where they're going? Keep those questions separate from whether the rules pass automated tests.
+
 ## Checkpoint 08: Wild Woodland
 
 Try **Reroll map** a few times in the workshop. Every press changes trail family, not just the tree placement. The preview redraws the route and clearings, but does not mark hidden silver.

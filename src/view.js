@@ -1,4 +1,5 @@
 import * as T from "three";
+import {makeLanternView} from "./mission-view.js";
 import {framing,follow} from "./camera.js";
 import {remainingAt,SWING_TIME} from "./sim.js";
 import {CATALOG,lookColors} from "./wardrobe.js";
@@ -246,7 +247,7 @@ export function createView(host,world){
   const hero=makeHero(scene),loaded=new Map();
   const cam=new T.OrthographicCamera(-9,9,6,-6,.1,100);
   const focus={x:0,z:0};
-  let phase=0,armed=false;
+  let phase=0,armed=false,storyView=null;
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h;
     const {halfWidth,halfHeight}=framing(aspect);
@@ -279,7 +280,8 @@ export function createView(host,world){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
     recenter(){armed=false;},
-    reset(layout){
+    reset(layout,mission,hasGoose){
+      storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):null;
       armed=false;for(const i of loaded.keys())removeSection(i);
       turf.color.setHex(layout.ground);gladeColor.color.setHex(layout.patch);
       for(let i=0;i<leaf.length;i++)leaf[i].color.setHex(layout.leaf[i]);
@@ -315,6 +317,7 @@ export function createView(host,world){
       model.puff.visible=a.hp===0&&a.flash>0;
       model.puff.scale.setScalar(.28+(.26-a.flash)*1.4);
     }
+    storyView?.draw(run,dt,phase);
     renderer.render(scene,cam);
   }};
 }
