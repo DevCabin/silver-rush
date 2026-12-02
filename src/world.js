@@ -6,6 +6,13 @@ export const LOOK_AHEAD=10.75;
 export const MINING_GOAL=10;
 export const DEFAULT_SEED=10429;
 export const LABELS=["Trailhead","Midwood","Silver Ridge"];
+// Shapes and palettes change together. The seed varies each shape a little.
+const LAYOUTS=[
+  {name:"Mossy Bend",anchors:[9,-12,-15,-4],bends:[-1,-3,-1],ground:0x84bd59,leaf:[0x3b9863,0x65bf70,0x277756],patch:0xa6ce69,skip:.18},
+  {name:"Fern Switchbacks",anchors:[-13,10,-11,12],bends:[0,1,-1],ground:0x8fca52,leaf:[0x4da759,0x78c756,0x378957],patch:0xb5d66d,skip:.28},
+  {name:"Amber Crossing",anchors:[-11,12,15,1],bends:[1,3,2],ground:0x9cc361,leaf:[0xbd853d,0xdbac47,0x568e43],patch:0xcfce73,skip:.31},
+  {name:"Clover Hollow",anchors:[0,-9,12,-2],bends:[-4,2,3],ground:0x80b876,leaf:[0x429f76,0x85c55c,0x336e62],patch:0xaad98b,skip:.22}
+];
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
 const ease=t=>t*t*(3-2*t);
 
@@ -19,13 +26,34 @@ function random(seed,salt){
     return ((n^(n>>>14))>>>0)/4294967296;
   };
 }
+const layoutIndex=seed=>(seed>>>0)%LAYOUTS.length;
+export function nextMapSeed(previous,candidate){
+  const seed=candidate>>>0;
+  // A reroll always changes the route family, no matter how unlucky the draw.
+  return layoutIndex(seed)===layoutIndex(previous)?(seed+1)>>>0:seed;
+}
 export function makePlan(seed=DEFAULT_SEED,critters=undefined){
-  const rng=random(seed,111);
-  const anchors=[-11, ...Array.from({length:3},(_,i)=>Math.round(-8+5*i+8*rng())||0)];
-  return {seed:seed>>>0,bounds:WORLD_BOUNDS,anchors,critters:critterCounts(critters),
-    spawn:{x:trailX({anchors},0,18.6),z:18.6},
-    // Four set-aside nodes: 2 + 2 + 3 + 3. No generation order can spend them twice.
-    budgets:[[],[2,2],[3,3]],goal:MINING_GOAL};
+  const rng=random(seed,111),layout=LAYOUTS[layoutIndex(seed)];
+  const anchors=layout.anchors.map(x=>x+Math.round((rng()-.5)*4));
+  const plan={seed:seed>>>0,bounds:WORLD_BOUNDS,layout,anchors,critters:critterCounts(critters),goal:MINING_GOAL};
+  plan.spawn={x:trailX(plan,0,18.6),z:18.6};
+  plan.routes=LABELS.map((_,i)=>Array.from({length:33},(_,j)=>{
+    const z=sectionTop(i)-j*SECTION_SIZE/32;
+    return [trailX(plan,i,z),z];
+  }));
+  plan.glades=LABELS.map((_,i)=>{
+    const z=sectionTop(i)-(3.1+rng()*7.7),side=rng()<.5?-1:1;
+    return {x:trailX(plan,i,z)+side*(2.5+rng()*2.2),z,rx:3.1+rng()*2.1,rz:2.1+rng()*1.6};
+  });
+  // Reserve locations, including for disabled critters, before placing trees or ore.
+  plan.homes=LABELS.map((_,i)=>Object.entries(CRITTER_HOMES).flatMap(([kind,slots])=>
+    slots.flatMap(([section,z,offset],slot)=>section===i?
+      [{id:i+':'+kind+':'+slot,kind,z,x:clamp(trailX(plan,i,z)+offset,-26,26),slot}]:[])));
+  plan.ores=[[],...[1,2].map(i=>{
+    const visible=oreSite(plan,i,0,i+1,false);
+    return [visible,oreSite(plan,i,1,i+1,true,visible)];
+  })];
+  return plan;
 }
 function sectionTop(i){return WORLD_BOUNDS.maxZ-i*SECTION_SIZE;}
 export function sectionAt(z){
@@ -34,7 +62,9 @@ export function sectionAt(z){
 export function districtAt(z){return LABELS[sectionAt(z)];}
 export function trailX(plan,i,z){
   const t=clamp((sectionTop(i)-z)/SECTION_SIZE,0,1);
-  return plan.anchors[i]+(plan.anchors[i+1]-plan.anchors[i])*ease(t);
+  // Both the smooth step and the bend reach a flat tangent at the seam.
+  const bulge=16*t*t*(1-t)*(1-t);
+  return plan.anchors[i]+(plan.anchors[i+1]-plan.anchors[i])*ease(t)+plan.layout.bends[i]*bulge;
 }
 export function sectionsNear(z){
   return LABELS.flatMap((_,i)=>{
@@ -51,42 +81,93 @@ const CRITTER_HOMES={
   goose:[[2,-9.6,5.7],[1,5.4,7.2],[1,-5.6,8.4]],
   raccoon:[[2,-17.5,5.7],[1,-.7,-8.6],[2,-15.7,-7.7]]
 };
+function distanceToSegment(x,z,ax,az,bx,bz){
+  const dx=bx-ax,dz=bz-az;
+  const t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz||1),0,1);
+  return Math.hypot(x-ax-t*dx,z-az-t*dz);
+}
+function nearTrail(plan,x,z,radius){
+  return plan.routes.some(path=>path.some(([ax,az],j)=>
+    j>0&&distanceToSegment(x,z,ax,az,...path[j-1])<radius));
+}
+function insideGlade(g,x,z,pad=0){
+  return ((x-g.x)/(g.rx+pad))**2+((z-g.z)/(g.rz+pad))**2<1;
+}
+function groveAt(plan,i,ore,other,angle){
+  const trees=[],top=sectionTop(i),bottom=top-SECTION_SIZE,homes=plan.homes.flat();
+  const trails=[ore,other].map(o=>[trailX(plan,i,o.z),o.z,o.approachX,o.z]);
+  for(const radius of [3.2,4.1,5]){
+    for(let j=0;j<16;j++){
+      const a=2*Math.PI*j/16+angle,x=ore.x+Math.cos(a)*radius,z=ore.z+Math.sin(a)*radius;
+      if(Math.abs(x)>26.8||z<bottom+.9||z>top-.9||nearTrail(plan,x,z,2.1))continue;
+      if(plan.glades.some(g=>insideGlade(g,x,z,1)))continue;
+      if(trails.some(t=>distanceToSegment(x,z,...t)<1.55))continue;
+      if([other,...homes,...trees].some(o=>Math.hypot(x-o.x,z-o.z)<2.4))continue;
+      const scale=1.05+j%3*.08;
+      trees.push({x,z,scale,radius:.63*scale});
+      if(trees.length===3)return trees;
+    }
+  }
+  return trees;
+}
+function oreSite(plan,i,j,amount,hidden,visible){
+  const radius=.81, top=sectionTop(i),rng=random(plan.seed,80+2*i+j);
+  // Stashes can be early OR late in either district, rather than always the second stop.
+  const hiddenFirst=(plan.seed+i)%2===0;
+  const early=hidden===hiddenFirst;
+  const min=early?2.05:8.2,max=early?5.8:11.75;
+  const side=rng()<.5?-1:1;
+  const offsets=hidden?[8,9.5,11,12]:[2.7,3.25,3.85,4.5,5.2];
+  for(const depth of [min+rng()*(max-min),(min+max)/2,min,min+.8,max-.8,max]){
+    const z=top-depth,center=trailX(plan,i,z);
+    for(const direction of [side,-side]){
+      for(const offset of offsets){
+        const x=center+direction*offset;
+        if(Math.abs(x)>25.5||nearTrail(plan,x,z,hidden?5.2:1.55))continue;
+        if(hidden&&plan.glades.some(g=>insideGlade(g,x,z,.75)))continue;
+        if(plan.homes.flat().some(o=>Math.hypot(o.x-x,o.z-z)<1.65))continue;
+        const ore={id:i+":"+j,x,z,amount,radius,hidden,approachX:x-direction*1.5};
+        if(hidden){
+          ore.grove=groveAt(plan,i,ore,visible,rng()*2*Math.PI);
+          if(ore.grove.length<2)continue;
+        }
+        return ore;
+      }
+    }
+  }
+  throw new Error("No valid silver site in Woodland section "+i);
+}
 export function generateSection(plan,i){
   if(!Number.isInteger(i)||i<0||i>=SECTION_COUNT)throw new RangeError("Invalid Woodland section");
   const rng=random(plan.seed,i),top=sectionTop(i),bottom=top-SECTION_SIZE;
-  const path=Array.from({length:33},(_,j)=>{
-    const z=top-j*SECTION_SIZE/32;
-    return [trailX(plan,i,z),z];
-  });
-  const ores=plan.budgets[i].map((amount,j)=>{
-    const z=top-(j?10.15:4.35);
-    const side=(j+i)%2===0?1:-1;
-    return {id:i+":"+j,x:trailX(plan,i,z)+2.05*side,z,amount,radius:.81};
-  });
-
-  const homes=Object.entries(CRITTER_HOMES).flatMap(([kind,slots])=>
-    slots.flatMap(([section,z,offset],slot)=>section===i?
-      [{id:i+':'+kind+':'+slot,kind,z,x:trailX(plan,i,z)+offset,slot}]:[]));
+  const path=plan.routes[i],ores=plan.ores[i],homes=plan.homes[i],glade=plan.glades[i];
   const enemies=homes.filter(home=>home.slot<plan.critters[home.kind]);
-  const keepClear=[...ores,...homes];
-  const trees=[],flowers=[],stones=[], signs=[];
+  const keepClear=[...plan.ores.flat(),...plan.homes.flat()];
+  const trees=ores.flatMap(o=>o.grove??[]),grove=trees.slice(),flowers=[],stones=[],signs=[];
+  function canPlant(x,z){
+    return !plan.glades.some(g=>insideGlade(g,x,z,1))&&
+      !ores.some(o=>distanceToSegment(x,z,trailX(plan,i,o.z),o.z,o.approachX,o.z)<1.55)&&
+      !nearTrail(plan,x,z,2.1)&&keepClear.every(o=>Math.hypot(o.x-x,o.z-z)>=2.4);
+  }
   for(let row=0;row<4;row++){
     for(let col=0;col<14;col++){
       const x=-26+col*4+(rng()-.5)*2.8,z=top-1.7-row*3.5+(rng()-.5)*1.75;
-      const scale=.75+.5*rng();
-      const offset=Math.abs(x-trailX(plan,i,z));
-      if(offset<3.55||rng()<.25||keepClear.some(o=>Math.hypot(o.x-x,o.z-z)<2.85))continue;
+      const scale=.69+.72*rng(),omit=rng()<plan.layout.skip;
+      if(omit||!canPlant(x,z)||grove.some(t=>Math.hypot(t.x-x,t.z-z)<1.9))continue;
       trees.push({x,z,scale,radius:.63*scale});
     }
   }
   for(let j=0;j<4;j++){
-    const z=top-2-j*3.05;
-    const side=j%2?1:-1;
+    const z=top-2-j*3.05,side=j%2?1:-1;
     flowers.push([trailX(plan,i,z)+side*(1.55+rng()*1.1),z]);
   }
-  if(i>0)for(const o of ores) stones.push([o.x-1.1,o.z+.5],[o.x+.97,o.z-.39]);
+  for(let j=0;j<9;j++){
+    const a=2*Math.PI*j/9+rng()*.28,r=.6+rng()*.32;
+    flowers.push([glade.x+Math.cos(a)*glade.rx*r,glade.z+Math.sin(a)*glade.rz*r]);
+  }
+  for(const o of ores)stones.push([o.x-1.1,o.z+.5],[o.x+.97,o.z-.39]);
   signs.push([trailX(plan,i,top-1.3)-1.22,top-1.3]);
-  return {i,top,bottom,path,trees,ores,flowers,stones,signs,enemies};
+  return {i,top,bottom,path,trees,ores,flowers,stones,signs,enemies,glade};
 }
 export function createStreamer(plan){
   let active=new Map();

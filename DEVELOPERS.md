@@ -8,6 +8,17 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 08: Wild Woodland
+
+Try **Reroll map** a few times in the workshop. Every press changes trail family, not just the tree placement. The preview redraws the route and clearings, but does not mark hidden silver.
+
+1. **A route is more than a seed.** `LAYOUTS` in `src/world.js` provides four silhouettes and palettes. `makePlan()` adds seeded jitter, and `trailX()` blends the anchors with a bend whose slope is zero at both ends. That lets sections meet without a seam or a kink. `nextMapSeed()` guarantees a different route family when you reroll.
+2. **A hunt still contains ten silver.** `oreSite()` places one boulder near the trail and one in a grove in each of Midwood and Silver Ridge. Stashes can move between sides and between early and late positions. Candidate sites must stay clear of the trail, critter homes, and the bright glades. `groveAt()` reserves nearby trees, and `generateSection()` keeps a walkable approach free of blockers. The exact same plan drives Replay.
+3. **Plan first, stream later.** `paintMap()` draws only the trail and glades from the plan. `createStreamer()` still adds and removes nearby 3D sections as you walk. In `src/view.js`, the selected palette changes ground, foliage, and clearings; the trail ribbon widens side-to-side to stay readable through steep bends.
+4. **Actions make sounds, not button presses.** `step()` emits a one-tick effect for successful mining or shooing. The game counts actual distance moved for foot shuffles, so pushing against a tree does not keep making footsteps. `src/sound.js` makes the clink, rustle, and poof from short synth envelopes; it only starts audio after a user gesture. The mute preference is local and no music is played.
+
+**Try this:** Follow the trail into Midwood, then take a detour among the trees. Mine a hidden boulder and hear the clink; toggle **Sound effects** and mine again. Replaying the run keeps its layout, while rerolling changes the draft only until you start a new run.
+
 ## Checkpoint 07: Silver Wardrobe
 
 Mine a little silver, open **Edit adventure → Wardrobe** and unlock **Sunrise** for 3 silver. It is selected in the hero preview. Start a new hunt to wear it; resuming or replaying the paused hunt keeps that hunt’s original outfit.

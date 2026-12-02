@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {createStreamer,generateSection,makePlan,trailX,sectionsNear,LOOK_AHEAD} from "../src/world.js";
+import {createStreamer,generateSection,makePlan,nextMapSeed,trailX,sectionsNear,LOOK_AHEAD} from "../src/world.js";
 import {framing,follow} from "../src/camera.js";
 import {SPEED,STEP,HERO_RADIUS,MINE_REACH,startRun,step,remainingAt} from "../src/sim.js";
 const plan=makePlan();
@@ -37,14 +37,17 @@ test("the section seam matches and its approach never jumps for 128 seeds",()=>{
     for(let i=0;i<2;i++){
       const a=generateSection(p,i),b=generateSection(p,i+1);
       assert.deepEqual(a.path.at(-1),b.path[0]);
-      assert.ok(Math.abs(a.path.at(-2)[0]-b.path[1][0])<.1);
+      const seamZ=a.bottom,seamX=a.path.at(-1)[0];
+      // Steeper trails can travel farther in .44 units; the actual join still has a flat tangent.
+      assert.ok(Math.abs((trailX(p,i,seamZ+.001)-seamX)/.001)<.001);
+      assert.ok(Math.abs((trailX(p,i+1,seamZ-.001)-seamX)/.001)<.001);
     }
   }
 });
-test("route samples and viable ore approaches remain clear across 128 seeds",()=>{
+test("route samples and whole ore approaches remain clear across 512 seeds",()=>{
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-  for(let seed=0;seed<128;seed++){
-    const p=makePlan(seed), sections=[0,1,2].map(i=>generateSection(p,i));
+  for(let seed=0;seed<512;seed++){
+    const p=makePlan(Math.imul(seed,2654435761)>>>0), sections=[0,1,2].map(i=>generateSection(p,i));
     const ores=sections.flatMap(s=>s.ores),trees=sections.flatMap(s=>s.trees);
     const blockers=[...trees,...ores];
     const clear=(pt)=>blockers.every(o=>distance(o,pt)>o.radius+HERO_RADIUS);
@@ -55,13 +58,46 @@ test("route samples and viable ore approaches remain clear across 128 seeds",()=
       }
       for(const ore of s.ores){
         const center=trailX(p,s.i,ore.z);
-        const sign=Math.sign(ore.x-center);
-        for(let x=center;Math.abs(x-center)<=.55;x+=sign*.05)
-          assert.ok(clear({x,z:ore.z}),"blocked ore approach at seed "+seed);
-        assert.ok(distance(ore,{x:center+sign*.53,z:ore.z})<MINE_REACH);
+        for(let j=0;j<=40;j++){
+          const x=center+(ore.approachX-center)*j/40;
+          assert.ok(clear({x,z:ore.z}),"blocked ore approach at seed "+p.seed);
+        }
+        assert.ok(distance(ore,{x:ore.approachX,z:ore.z})<MINE_REACH);
       }
     }
   }
+});
+test("every reroll changes the trail family, even for same-family candidates and wraparound",()=>{
+  const names=new Set(),palettes=new Set(),shapes=new Set();
+  for(const seed of [0,1,2,3]){
+    const p=makePlan(seed);names.add(p.layout.name);palettes.add(p.layout.ground);
+    shapes.add(p.anchors.slice(1).map((x,i)=>Math.sign(x-p.anchors[i])).join(","));
+  }
+  assert.equal(names.size,4);assert.equal(palettes.size,4);assert.equal(shapes.size,4);
+  for(const seed of [0,1,2,3,0xffffffff]){
+    const next=nextMapSeed(seed,seed);
+    assert.notEqual(makePlan(seed).layout.name,makePlan(next).layout.name);
+  }
+});
+test("always hide one forest stash in each mining district without changing the ten-silver goal",()=>{
+  const stashPositions=new Set(),sideChoices=new Set(),depthChoices=new Set();
+  for(let i=0;i<512;i++){
+    const p=makePlan(Math.imul(i,2654435761)>>>0),sections=[0,1,2].map(j=>generateSection(p,j));
+    assert.equal(sections[0].ores.length,0);
+    assert.equal(sections.flatMap(s=>s.ores).reduce((n,o)=>n+o.amount,0),10);
+    for(const section of sections.slice(1)){
+      const [hidden]=section.ores.filter(o=>o.hidden);
+      assert.equal(section.ores.filter(o=>o.hidden).length,1);
+      assert.ok(hidden.amount>0);
+      const offset=hidden.x-trailX(p,section.i,hidden.z);
+      assert.ok(Math.abs(offset)>=7.9999);
+      assert.ok(p.routes.flat().every(([x,z])=>Math.hypot(x-hidden.x,z-hidden.z)>=5.19));
+      assert.ok(section.trees.some(t=>Math.hypot(t.x-hidden.x,t.z-hidden.z)<5.5),"stash lacks woods at seed "+p.seed);
+      stashPositions.add(hidden.x+","+hidden.z);
+      sideChoices.add(Math.sign(offset));depthChoices.add(section.top-hidden.z<7);
+    }
+  }
+  assert.ok(stashPositions.size>100);assert.equal(sideChoices.size,2);assert.equal(depthChoices.size,2);
 });
 test("stream starts with one area, preloads the next, and unloads distant areas",()=>{
   const s=createStreamer(plan);

@@ -1,5 +1,5 @@
 # Silver Rush
-## Checkpoint 07: Silver Wardrobe
+## Checkpoint 08: Wild Woodland
 
 A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woodland builds nearby sections as you walk. Follow the trail through Midwood to Silver Ridge and mine ten silver. It is not the full Silver Hunt or a native desktop installer.
 
@@ -7,7 +7,7 @@ A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woo
 
 Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL 2-capable browser.
 
-1. In **Build your adventure**, pick a hat and outfit, preview or reroll the Woodland trail, and set the mining rate and 0–3 of each critter. All zeros make a peaceful hunt.
+1. In **Build your adventure**, pick a hat and outfit, preview or reroll the Woodland trail and its clearings, and set the mining rate and 0–3 of each critter. All zeros make a peaceful hunt.
 2. Choose **Play adventure** to start at the Trailhead.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 
@@ -19,7 +19,8 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 - **Inventory:** press 1 for the pickaxe, 2 for the toy sword, or click a hotbar slot.
 - **Use the equipped tool:** E, Space, or the on-screen **Mine / Shoo** button. The pickaxe collects silver. The toy sword sends animals running.
 - **Critters:** Angry Chicken and Silly Goose take one swing to shoo, Grumpy Pig and Sneaky Raccoon take two, and Hungry Bear takes three. None spawn at the Trailhead. If you lose your last heart, you return to the Trailhead with your silver.
-- **Finish:** gather 10 silver from four boulders. A mined boulder stays mined when you leave and return.
+- **Finish:** gather 10 silver from four boulders. Each mining district has one near the trail and another hidden in a grove. A mined boulder stays mined when you leave and return.
+- **Sound effects:** steps, mining, and shooing make short sounds. Use the Sound button in the play header to mute them. There’s no music.
 
 ### Open the project as a developer
 
@@ -35,7 +36,7 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` if PowerShell blocks the 
 | Command | What to expect |
 | --- | --- |
 | `npm test` | The rules tests run without WebGL or a browser. |
-| `npm run build` | Produces the ordinary website in `dist/` and a self-contained `Silver-Rush-07-Silver-Wardrobe.html` in the project root. |
+| `npm run build` | Produces the ordinary website in `dist/` and a self-contained `Silver-Rush-08-Wild-Woodland.html` in the project root. |
 | `npm run preview` | Serves the built `dist/` site locally after a build. |
 
 ## Deploy the playtest to Vercel

@@ -16,6 +16,7 @@ const trunk=new T.CylinderGeometry(.76,1,1,10);
 const chip=new T.IcosahedronGeometry(1,0);
 const block=new T.BoxGeometry(1,1,1);
 const rockShape=new T.DodecahedronGeometry(1,0);
+const gladeShape=new T.CircleGeometry(1,40);
 
 function mesh(parent,geo,material,x,y,z,sx=1,sy=sx,sz=sx){
   const m=new T.Mesh(geo,material);
@@ -32,26 +33,30 @@ function slab(scene,width,depth,radius,top,thickness,material){
   const m=mesh(scene,g,material,0,top-thickness,0);
   m.rotation.x=-Math.PI/2; m.castShadow=false;
 }
-function makeTrail(scene,world){
+function makeTrail(scene,world,trailMaterial){
   const vertices=[],indices=[];
   // All section edges share an identical end point and the same fixed ribbon width.
   world.path.forEach(([x,z],i)=>{
-    vertices.push(x-.70,.106,z,x+.70,.106,z);
+    // The width is measured across the trail, so a switchback doesn't pinch.
+    const [prevX,prevZ]=world.path[Math.max(0,i-1)], [nextX,nextZ]=world.path[Math.min(world.path.length-1,i+1)];
+    const slope=i===0||i===world.path.length-1?0:(nextX-prevX)/(nextZ-prevZ);
+    const w=.70*Math.hypot(1,slope);
+    vertices.push(x-w,.106,z,x+w,.106,z);
     if(i<world.path.length-1){const j=i*2;indices.push(j,j+1,j+2,j+1,j+3,j+2);}
   });
   const geo=new T.BufferGeometry();
   geo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));
   geo.setIndex(indices);geo.computeVertexNormals();
-  const trail=mesh(scene,geo,mat.trail,0,0,0);trail.castShadow=false;trail.userData.ownedGeometry=true;
+  const trail=mesh(scene,geo,trailMaterial,0,0,0);trail.castShadow=false;trail.userData.ownedGeometry=true;
 }
-function makeForest(scene,trees){
+function makeForest(scene,trees,leaf){
   // One batch per geometry and pigment keeps a larger map inexpensive to draw.
   const treeParts=[
     { geo:trunk, pigments:[mat.bark], pos:[0,.68,0], size:[.23,1.35,.23] },
-    { geo:ball, pigments:mat.leaf, pos:[0,1.65,0], size:[.78,.74,.73] },
-    { geo:ball, pigments:mat.leaf, pos:[-.37,1.52,.13], size:[.53,.53,.52], shift:1 },
-    { geo:ball, pigments:mat.leaf, pos:[.34,1.52,.12], size:[.51,.51,.49], shift:1 },
-    { geo:ball, pigments:[mat.leaf[1]], pos:[.02,2.08,-.08], size:[.62,.54,.60] }
+    { geo:ball, pigments:leaf, pos:[0,1.65,0], size:[.78,.74,.73] },
+    { geo:ball, pigments:leaf, pos:[-.37,1.52,.13], size:[.53,.53,.52], shift:1 },
+    { geo:ball, pigments:leaf, pos:[.34,1.52,.12], size:[.51,.51,.49], shift:1 },
+    { geo:ball, pigments:[leaf[1]], pos:[.02,2.08,-.08], size:[.62,.54,.60] }
   ];
   const transform=new T.Object3D();
   for(const part of treeParts){
@@ -233,7 +238,9 @@ export function createView(host,world){
   const width=world.bounds.maxX-world.bounds.minX+1.6;
   const depth=world.bounds.maxZ-world.bounds.minZ+1.6;
   slab(scene,width,depth,1.1,-.18,.77,mat.earth);
-  slab(scene,width+.05,depth+.03,1.1,0,.24,mat.grass);
+  const turf=mat.grass.clone(),trail=mat.trail.clone(),gladeColor=turf.clone();
+  const leaf=mat.leaf.map(m=>m.clone());
+  slab(scene,width+.05,depth+.03,1.1,0,.24,turf);
   const ground=mesh(scene,new T.PlaneGeometry(100,100),pigment(0x9ac6a9),0,-1.04,0);
   ground.rotation.x=-Math.PI/2;ground.castShadow=false;
   const hero=makeHero(scene),loaded=new Map();
@@ -249,7 +256,10 @@ export function createView(host,world){
   new ResizeObserver(resize).observe(host);resize();
   function addSection(section){
     const group=new T.Group();
-    makeTrail(group,section);makeForest(group,section.trees);dress(group,section);
+    const {x,z,rx,rz}=section.glade;
+    const clearing=mesh(group,gladeShape,gladeColor,x,.099,z,rx,rz,1);
+    clearing.rotation.x=-Math.PI/2;clearing.castShadow=false;
+    makeTrail(group,section,trail);makeForest(group,section.trees,leaf);dress(group,section);
     const ore=section.ores.map(node=>({node,...makeOre(group,node)}));
     const beasts=section.enemies.map(spec=>({id:spec.id,...animalModel(group,spec.kind)}));
     scene.add(group);loaded.set(section.i,{group,ore,beasts});
@@ -269,7 +279,11 @@ export function createView(host,world){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
     recenter(){armed=false;},
-    reset(){armed=false;for(const i of loaded.keys())removeSection(i);},
+    reset(layout){
+      armed=false;for(const i of loaded.keys())removeSection(i);
+      turf.color.setHex(layout.ground);gladeColor.color.setHex(layout.patch);
+      for(let i=0;i<leaf.length;i++)leaf[i].color.setHex(layout.leaf[i]);
+    },
     draw(run,dt,near){
     phase+=dt;
     follow(focus,run,dt,!armed);armed=true;

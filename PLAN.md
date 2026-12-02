@@ -1,7 +1,7 @@
 # Silver Rush
 ## Product, game design, and build plan
 
-**Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, silver-funded Wardrobe, and five configurable Woodland critters are playable.
+**Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, silver-funded Wardrobe, five configurable Woodland critters, and four Woodland route families with hidden silver are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
 **First playable milestone:** The Silver Hunt.
 
@@ -36,7 +36,7 @@ The test of this idea is whether kids notice they can change how the game works.
 | Choice | First playable | Later expansion |
 | --- | --- | --- |
 | Hero | Starter looks and six cosmetic unlocks, with a live preview | Hair, skin tones, accessories, and Surprise Me |
-| World | Woodland, generated automatically; preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
+| World | Four seeded Woodland route families with preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
 | Enemies | None | Five cartoon critters with 0–3 of each per level; later add readable strength presets and unlocks |
 | Objective | Gather 10 silver | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |
@@ -46,7 +46,7 @@ Keep the common choices visible. Put tuning controls behind a small **Rules** se
 
 ## 5. World and play rules
 
-- **Build a bounded map several screens across.** Keep the camera close enough to read the hero and resources, and let the player explore beyond what they can see at the trailhead. A clear path, a safe starting area, and a few landmarks make a better first adventure than an endless world. The 56 × 42-unit Woodland is our current scale. Keep a small plan of connected trail sections and a silver budget separate from terrain, then build nearby sections as the hero approaches. Reconstruct unloaded sections from their seed; keep mined amounts in the run state. Use curved paths, tree clusters, and open pockets rather than scattering props independently.
+- **Build a bounded map several screens across.** Keep the camera close enough to read the hero and resources, and let the player explore beyond what they can see at the trailhead. A clear path, a safe starting area, and a few landmarks make a better first adventure than an endless world. The 56 × 42-unit Woodland is our current scale. Keep a small plan of connected trail sections and a silver budget separate from terrain, then build nearby sections as the hero approaches. Reconstruct unloaded sections from their seed; keep mined amounts in the run state. Use curved paths, tree clusters, and open pockets rather than scattering props independently. Each mining district reserves one trail-side boulder and one hidden forest stash with a clear approach; no stash marker appears on the map preview.
 - **Check before showing a map.** Identify the walkable area reachable from spawn. Place enough mineable silver in it to win even at one silver per swing. Check clearance around spawn and ore, so the camera, actor, and action prompt can work. If a generated layout fails, retry within a fixed limit, then use a known-good layout.
 - **Separate the adventure from the run.** Store the chosen layout and its generation version with the adventure. Random generation is repeatable for the same seed and generator version, but the saved layout also protects an existing adventure from shifting when the generator is updated. The run makes its own mutable copy of resource and objective state.
 - **Define yield literally.** A valid swing collects up to the selected amount, capped by the node’s remaining silver. No reward outside range or from a depleted node. The goal completes once the total reaches or exceeds 10; it does not require exactly 10.

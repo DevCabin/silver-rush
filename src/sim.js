@@ -12,7 +12,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export function startRun(plan=makePlan(),rules=undefined){
   return {x:plan.spawn.x,z:plan.spawn.z,heading:Math.PI,walking:false,
-    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:""};
+    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:"",effect:null};
 }
 export function remainingAt(run,node){return run.oreLeft.get(node.id)??node.amount;}
 export function nearestOre(run,ores){
@@ -31,6 +31,7 @@ function moveLeg(run,axis,amount,plan,blockers){
 }
 export function step(run,input,dt,plan,blockers,ores,animals=[]){
   const {x=0,z=0,use=false}=input;
+  run.effect=null;
   const len=Math.hypot(x,z),beforeX=run.x,beforeZ=run.z;
   if(len>0){
     const scale=SPEED*dt/Math.max(1,len);
@@ -48,7 +49,7 @@ export function step(run,input,dt,plan,blockers,ores,animals=[]){
       run.heading=Math.atan2(animal.x-run.x,animal.z-run.z);
       run.guard=Math.max(run.guard,.36);
       animal.hp--;animal.flash=.26;
-      run.result=animal.hp?"shooHit":"shooed";
+      run.result=animal.hp?"shooHit":"shooed";run.effect=run.result;
       run.resultName=ANIMALS[animal.kind].name;
     }
   }else if(use&&run.swing===0){
@@ -61,7 +62,7 @@ export function step(run,input,dt,plan,blockers,ores,animals=[]){
       const left=available-gained;
       run.oreLeft.set(node.id,left);
       run.swing=SWING_TIME;
-      run.silver+=gained;
+      run.silver+=gained;run.effect="mine";
       run.heading=Math.atan2(node.x-run.x,node.z-run.z);
       run.result=run.silver>=plan.goal?"done":left?"hit":"depleted";
     }

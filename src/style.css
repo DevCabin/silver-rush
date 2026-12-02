@@ -102,3 +102,5 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 #wardrobe-status:not(:empty){min-height:1.2em;color:#ffe29b}
 .wardrobe-storage{font-size:.82rem;color:#ffe29b}
 .game-wallet{font-size:.78rem;color:#ffe29b}
+
+.map-label{display:grid;gap:2px}.map-label small{color:#c4d7c8}

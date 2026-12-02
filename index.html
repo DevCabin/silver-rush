@@ -52,15 +52,16 @@
       <fieldset class="setup-card world-card">
         <legend>2. Your world</legend>
         <svg class="map-preview" viewBox="0 0 200 105" role="img" aria-label="Woodland trail preview, from the Trailhead at the bottom to Silver Ridge at the top">
-          <rect width="200" height="35" fill="#558064"/>
-          <rect y="35" width="200" height="35" fill="#456e51"/>
-          <rect y="70" width="200" height="35" fill="#365c49"/>
+          <rect id="preview-ground" width="200" height="105" fill="#558064"/>
+          <rect width="200" height="35" fill="#163735" opacity=".13"/>
+          <rect y="70" width="200" height="35" fill="#163735" opacity=".22"/>
+          <ellipse class="preview-glade"/><ellipse class="preview-glade"/><ellipse class="preview-glade"/>
           <path d="M0 35h200M0 70h200" stroke="#96b68b" stroke-dasharray="3 5" opacity=".5"/>
           <path id="preview-trail" stroke="#ffe28d" stroke-width="4" stroke-linecap="round" fill="none"/>
           <circle id="preview-spawn" r="4" fill="#fff7dc"/>
         </svg>
         <div class="map-actions">
-          <span>Woodland · <span id="seed-label" aria-live="polite"></span></span>
+          <span class="map-label" aria-live="polite"><strong id="layout-name"></strong><small id="seed-label"></small></span>
           <button type="button" id="regenerate" class="reset">Reroll map</button>
         </div>
       </fieldset>
@@ -93,19 +94,20 @@
   <section id="game" aria-labelledby="play-title" hidden>
     <header class="play-header">
       <h2 id="play-title" tabindex="-1">The Silver Hunt</h2>
-      <div class="actions"><button type="button" id="replay" class="reset">Replay</button><button type="button" id="edit" class="reset">Edit adventure</button></div>
+      <div class="actions"><button type="button" id="sound" class="reset" aria-label="Sound effects" aria-pressed="true">Sound: On</button><button type="button" id="replay" class="reset">Replay</button><button type="button" id="edit" class="reset">Edit adventure</button></div>
     </header>
     <section class="stage" aria-label="Woodland trail">
       <div id="view" class="view"></div>
       <div class="hud">
         <div class="eyebrow" id="district">Woodland · Trailhead</div>
+        <span id="active-layout" class="score"></span>
         <strong>Gather 10 silver</strong>
         <span id="score" class="score">Silver: 0 / 10</span>
         <span id="game-wallet" class="game-wallet">Wardrobe: 0 silver</span>
         <span id="hearts" class="hearts" role="img" aria-label="3 of 3 hearts">♥♥♥</span>
         <span id="animal-info" class="animal-info"></span>
       </div>
-      <div id="feedback" class="feedback" role="status" aria-live="polite">Follow the trail to the sparkling boulders.</div>
+      <div id="feedback" class="feedback" role="status" aria-live="polite">Follow the trail, then search the woods for hidden silver.</div>
     </section>
     <footer class="controls">
       <div class="hotbar" role="group" aria-label="Inventory">
