@@ -120,8 +120,8 @@ function makeOre(scene,o){
   sparkle.castShadow=false;
   return {veins,sparkle};
 }
-const fur={chicken:pigment(0xfff3dc),pig:pigment(0xe991a9),bear:pigment(0x9e643d)};
-const accent={chicken:pigment(0xf45b5e),pig:pigment(0xc25c7e),bear:pigment(0x583a31)};
+const fur={chicken:pigment(0xfff3dc),pig:pigment(0xe991a9),bear:pigment(0x9e643d),goose:pigment(0xfffaf0),raccoon:pigment(0x9296ad)};
+const accent={chicken:pigment(0xf45b5e),pig:pigment(0xc25c7e),bear:pigment(0x583a31),goose:pigment(0xee8951),raccoon:pigment(0x393a52)};
 const puffMaterial=pigment(0xfff7db);
 function animalModel(scene,kind){
   const root=new T.Group(),body=new T.Group();root.add(body);scene.add(root);
@@ -147,6 +147,24 @@ function animalModel(scene,kind){
       part(mat.boots,x*.48,.46,.662,.031,.044,.018);
       for(const z of [-.31,.29])feet.push(part(trim,x,.145,z,.092,.145,.101));
     }
+  }else if(kind==="goose"){
+    part(base,0,.39,-.08,.40,.35,.54);
+    part(base,0,.94,.27,.16,.49,.15);
+    part(base,0,1.30,.34,.228,.20,.237);
+    part(trim,0,1.235,.57,.125,.065,.16);
+    eye(-.102,1.35,.52);eye(.102,1.35,.52);
+    for(const x of [-.16,.16])feet.push(part(trim,x,.072,.13,.084,.077,.13));
+  }else if(kind==="raccoon"){
+    part(base,0,.37,-.09,.36,.34,.46);
+    part(mat.cream,0,.57,.30,.32,.255,.26);
+    part(trim,0,.60,.508,.31,.095,.103);
+    part(trim,0,.47,.59,.075,.061,.039);
+    for(const x of [-.22,.22]){
+      part(trim,x,.79,.25,.092,.108,.074);
+      part(mat.cream,x*.69,.604,.598,.038,.037,.019);
+      for(const z of [-.31,.25])feet.push(part(trim,x,.145,z,.089,.14,.106));
+    }
+    for(let i=0;i<5;i++)part(i%2?base:trim,0,.36+i*.048,-.41-i*.11,.137-i*.013,.124-i*.01,.13);
   }else{
     part(base,0,.63,-.12,.56,.57,.66);
     part(base,0,.97,.33,.44,.39,.42);

@@ -1,7 +1,9 @@
 export const ANIMALS=Object.freeze({
   chicken:Object.freeze({name:'Angry Chicken',hp:1,speed:2.9,notice:4.6,radius:.28}),
   pig:Object.freeze({name:'Grumpy Pig',hp:2,speed:2.2,notice:4.3,radius:.40}),
-  bear:Object.freeze({name:'Hungry Bear',hp:3,speed:1.75,notice:5.2,radius:.57})
+  bear:Object.freeze({name:'Hungry Bear',hp:3,speed:1.75,notice:5.2,radius:.57}),
+  goose:Object.freeze({name:'Silly Goose',hp:1,speed:2.5,notice:4.3,radius:.34}),
+  raccoon:Object.freeze({name:'Sneaky Raccoon',hp:2,speed:2.65,notice:3.9,radius:.37})
 });
 export const HEARTS=3;
 export const SWORD_REACH=2.05;

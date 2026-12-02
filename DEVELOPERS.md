@@ -6,7 +6,17 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 `vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`.
 
-To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 04**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 05**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+
+## Checkpoint 05: Critter Mix
+
+Open **Customize adventure → Critters per level**. Set each of the five animals to 0–3, then choose **Play changes**. All zeros leave the same seeded trail and silver intact but remove every animal. **Replay** restores the applied mix; **Regenerate** changes the map, not the mix.
+
+1. In `src/main.js`, `draftRules()` reads the five form fields. The `critterCounts()` boundary in `src/rules.js` limits counts to whole numbers from zero to three and ignores unfamiliar types. Zero is intentional, not a missing value.
+2. In `src/world.js`, follow `CRITTER_HOMES` to `generateSection()`. Each animal has three reserved home slots split across Midwood and Silver Ridge. The seed determines the trail and therefore the world positions of those homes. Turning slots on or off never moves trees or ore, because every reserved home is clear even when empty.
+3. `src/animals.js` contains the new stats and labels. `animalModel()` in `src/view.js` builds the goose's long neck and the raccoon's face mask and striped tail. Both still use the same cartoon shoo effect and safe Trailhead boundary.
+
+**Try this:** In `tests/critter-mix.test.js`, find the test comparing peaceful and full levels. Predict what would change if trees were cleared only for enabled homes. The equality assertion protects the promise that the family can change just one rule and compare results on the same world.
 
 ## Checkpoint 04: Woodland Critters
 

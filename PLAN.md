@@ -1,7 +1,7 @@
 # Silver Rush
 ## Product, game design, and build plan
 
-**Status:** Working plan. The movement prototype, streamed Woodland, first creator controls, and the Woodland critters are playable.
+**Status:** Working plan. The movement prototype, streamed Woodland, first creator controls, and five configurable Woodland critters are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
 **First playable milestone:** The Silver Hunt.
 
@@ -38,7 +38,7 @@ The test of this idea is whether kids notice they can change how the game works.
 | Hero | A few original hats and outfit colors with a live preview | Hair, skin tones, accessories, and Surprise Me |
 | World | Woodland, generated automatically; preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
-| Enemies | None | Two distinct enemy types to start, with readable strength presets; unlock extras as families make and play adventures |
+| Enemies | None | Five cartoon critters with 0–3 of each per level; later add readable strength presets and unlocks |
 | Objective | Gather 10 silver | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |
 | Resources | Silver only; 1 or 3 per swing | Wood and a small ore list; add 10 per swing as an optional tuning setting and allow objective targets to vary |
 

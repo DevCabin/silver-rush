@@ -50,3 +50,10 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .animal-info{color:#ffdd82;font-size:.78rem;font-weight:700}
 .animal-info:empty{display:none}
 @media(max-width:550px){.hotbar{flex-basis:100%}.controls .keys{gap:6px 10px}}
+.critter-picker{flex:1 0 100%;min-width:0;margin:2px 0 0;border:1px solid #6d9184;border-radius:9px;padding:8px 10px}
+.critter-picker legend{font-weight:750;padding:0 5px}
+.critter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px 12px}
+.critter-grid label{display:grid;gap:3px;font-size:.82rem;color:#f3efd9}
+.critter-grid input{min-height:40px;width:4.1rem;border:1px solid #799f90;border-radius:7px;background:#173637;color:#fff8d9;padding:4px 8px;font:inherit}
+.creator .critter-picker p{margin-top:7px}
+#critter-count{margin-top:3px}

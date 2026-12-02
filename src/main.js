@@ -3,7 +3,7 @@ import {createInput} from "./input.js";
 import {createStreamer,districtAt,makePlan,SECTION_COUNT} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
-import {adventureRules} from "./rules.js";
+import {adventureRules,CRITTER_KINDS} from "./rules.js";
 import {ANIMALS,HEARTS,SWORD_REACH,loadAnimals,nearbyAnimal} from "./animals.js";
 
 const feedback=document.querySelector("#feedback"),score=document.querySelector("#score");
@@ -13,7 +13,7 @@ const mine=document.querySelector("#mine"), hearts=document.querySelector("#hear
 const animalInfo=document.querySelector("#animal-info");
 const hotbar=[...document.querySelectorAll("[data-tool]")];
 const creator=document.querySelector("#creator"), editor=document.querySelector("#creator-form");
-const applied=document.querySelector("#applied"), preview=document.querySelector("#hero-preview");
+const applied=document.querySelector("#applied"), critterCount=document.querySelector("#critter-count"), preview=document.querySelector("#hero-preview");
 try {
   let plan=makePlan(),stream=createStreamer(plan),run=startRun(plan);
   const view=createView(document.querySelector("#view"),plan);
@@ -67,19 +67,23 @@ try {
   }
   function clearTime(){carry=0;last=performance.now();queued=false;}
   function begin(seed,rules=run.rules){
-    plan=makePlan(seed);stream=createStreamer(plan);run=startRun(plan,rules);
+    const chosen=adventureRules(rules);
+    plan=makePlan(seed,chosen.critters);stream=createStreamer(plan);run=startRun(plan,chosen);
     input.clear();notice=0;active=[];view.reset();clearTime();
     syncSections();paint(null);paintApplied();view.draw(run,0,null);
   }
   function draftRules(){
     const values=new FormData(editor);
-    return adventureRules({hat:values.get("hat"),outfit:values.get("outfit"),silverPerSwing:Number(values.get("yield"))});
+    const critters=Object.fromEntries(CRITTER_KINDS.map(kind=>[kind,Number(values.get(kind))]));
+    return adventureRules({hat:values.get("hat"),outfit:values.get("outfit"),silverPerSwing:Number(values.get("yield")),critters});
   }
   function paintDraft(){
     const draft=draftRules();preview.dataset.hat=draft.hat;preview.dataset.outfit=draft.outfit;
   }
   function paintApplied(){
     setText(applied,"Active rule: up to "+run.rules.silverPerSwing+" silver per swing");
+    const count=Object.values(plan.critters).reduce((total,n)=>total+n,0);
+    setText(critterCount,count===0?"Critters this run: none":"Critters this run: "+count);
   }
   editor.addEventListener("change",paintDraft);
   editor.addEventListener("submit",event=>{
@@ -129,7 +133,7 @@ try {
   error.hidden=false;
   error.textContent="The 3D view could not start. Try opening this in a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
   replay.disabled=true;reroll.disabled=true;mine.disabled=true;
-  editor.querySelectorAll("select,button").forEach(b=>b.disabled=true);
+  editor.querySelectorAll("select,input,button").forEach(b=>b.disabled=true);
   hotbar.forEach(b=>b.disabled=true);
   document.querySelectorAll("[data-dir]").forEach(b=>b.disabled=true);
   console.error(err);

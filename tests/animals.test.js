@@ -11,10 +11,10 @@ const fixture=kind=>{
   const [animal]=loadAnimals(run,[specs.find(s=>s.kind===kind)]);
   return {run,animal};
 };
-test('three named animals have distinct strengths, and none spawns at the Trailhead',()=>{
-  assert.deepEqual(sections.map(s=>s.enemies.length),[0,2,1]);
-  assert.deepEqual(specs.map(s=>ANIMALS[s.kind].name),['Angry Chicken','Grumpy Pig','Hungry Bear']);
-  assert.deepEqual(specs.map(s=>ANIMALS[s.kind].hp),[1,2,3]);
+test('five named animals span distinct strengths; the Trailhead has none',()=>{
+  assert.deepEqual(sections.map(s=>s.enemies.length),[0,2,3]);
+  assert.deepEqual(specs.map(s=>ANIMALS[s.kind].name),['Angry Chicken','Grumpy Pig','Hungry Bear','Silly Goose','Sneaky Raccoon']);
+  assert.deepEqual(specs.map(s=>ANIMALS[s.kind].hp),[1,2,3,1,2]);
 });
 test('an alert animal pursues nearby, but will not cross into the safe trailhead',()=>{
   const {run,animal}=fixture('chicken');
