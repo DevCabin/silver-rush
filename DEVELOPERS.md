@@ -1,0 +1,102 @@
+# Silver Rush developer walkthrough
+
+This is a living guide. Each checkpoint adds the reason for the change, a small experiment you can try, and a way to tell whether it worked. You do not need to write the boilerplate from scratch.
+
+## Checkpoint 02: Generated Woodland
+
+**Play first:** open `Silver-Rush-02-Generated-Woodland.html`. You start with one section nearby, and the bottom line shows the seed and loaded section count. Follow the trail, mine one silver, walk back to the Trailhead, and return. The node still has one less silver. **Replay** keeps that seed and starts a fresh run. **Regenerate** rolls a new one. The three areas together contain four nodes and ten silver. No enemies, editor, saved projects, or desktop wrapper yet.
+
+### Follow one section from plan to screen
+
+1. **`makePlan()` in `src/world.js` only makes a plan.** It stores the seed, the 56 × 42 bounds, the trail anchors between sections, and silver budgets of zero, four, and six. There are no trees or meshes in the plan. The budget reserves enough material to complete this prototype's goal before a section exists.
+2. **`generateSection(plan, i)` makes one section.** Give it the same seed and index and its local random number stream starts in the same state. Visiting section 2 first does not consume the randomness section 1 needs. One endpoint is the next section's starting point. Both sides also flatten their slopes at that seam, so even independently rendered trail ribbons meet cleanly. Trees stay clear of the path and the mineable approach to each node.
+3. **`createStreamer()` works out which sections should exist nearby.** The hero's z position selects a strip plus anything inside the preload distance. The result has two change lists, `added` and `removed`. That lets the renderer create and tear down only changed pieces. The safety margin in `LOOK_AHEAD` covers what the chase camera can see plus a bit of movement; this is different from the map size.
+4. **`syncSections()` in `src/main.js` wires those pieces together.** It hands the change lists to `src/view.js` and refreshes the active trees and boulders used by collision. The view makes one group per section and disposes owned geometry and instances on removal, leaving shared materials and meshes reusable. No mesh decides how much silver a player owns.
+5. **`remainingAt()` in `src/sim.js` reads the run's mined-state ledger.** A boulder gets a stable key such as `1:0` (section 1, first node). Its full amount comes from the generator; its remaining amount after a swing comes from the ledger. If its section leaves memory, that key and mined amount don't. When the same section is rebuilt, the mesh reads the remaining amount and doesn't magically grow crystals back.
+6. **`begin(seed)` is shared by Replay and Regenerate.** Both clear the mining ledger and active map, snap the camera to spawn, and load the starting section. Replay gives it the current seed. Regenerate supplies a different seed. The default seed is fixed on page reload for repeatable testing; this isn't save-to-disk support yet.
+
+### Try it as a developer
+
+- Change `DEFAULT_SEED` in `src/world.js`, refresh twice, and predict what should change and what should match. The trail and trees should differ from the old seed; both refreshes should match each other. The goal still has ten silver.
+- Read the preload test in `tests/woodland.test.js`. If you shrink `LOOK_AHEAD` too far, the test fails before a player sees an unfinished horizon. Observe what stays the same: movement and the size of the world.
+- In `tests/sim.test.js`, find the check that finishes the hunt from all four nodes. In `tests/woodland.test.js`, follow the check that removes and rebuilds a mined section. They test separate promises: enough silver exists, and the same silver cannot be farmed by walking away.
+
+**What's next:** expose a few decisions in the creator UI, starting with appearance and mining yield. Keep enemies out until creating, replaying, and comparing two rules feels clear.
+
+> The earlier walkthroughs below refer to their original checkpoint archives. File names still match, but older symbols like `CLEARING` and `canMine()` have been replaced in Checkpoint 02.
+
+## Checkpoint 01B: Woodland Trail
+
+The initial clearing fit in one screen. George wanted to discover terrain beyond the edge of the camera, so the prototype now starts at a **Trailhead**, winds through **Midwood**, and ends at **Silver Ridge**. The art, controls, and three-hit boulder work the same way. Generation is still a separate checkpoint.
+
+### Read the change in this order
+
+1. **Open `src/world.js` first.** The boundaries now span **56 × 42 world units**; the previous clearing was about 16 × 11. The trail, trees, decorative stones, and ore are still authored data. The hero starts at `(-11, 14)` and the ore sits at `(8, -14)`. Increasing bounds without placing landmarks would make the hike bigger but not more interesting. Watch how the trail uses the clear gaps between groups of trees.
+2. **Compare `framing()` and `follow()` in `src/camera.js`.** The old camera followed only a fraction of the hero's position, because it also tried to hold the whole board in view. The new camera chases the full position while its viewing window stays about the same size. On a 16:9 display the visible width is about 20 units, well short of the map's 56. The `1.1`-unit z offset gives a little room in front of the explorer along the trail. The exponential blend eases the chase in a way that stays consistent across frame rates. A reset deliberately snaps to the starting point.
+3. **See how `src/view.js` uses the result.** Its fixed-angle orthographic camera receives the focus and looks toward it. The light and its shadow region follow that same focus, so shadows work at the far end of the woods. The renderer groups repeated tree parts in `InstancedMesh` batches: one geometry and material can be drawn many times at different transforms. The level has more trees, but it doesn't need a separate draw call for every treetop.
+4. **Follow the rules through `src/sim.js`.** It didn't need a new movement algorithm. The same collision checks read the new bounds and tree positions. `src/main.js` updates the district label from the hero's z position, but the label never changes mining or collision rules.
+
+**Try this:** Change the first `5.75` in `framing()` to `8`. Predict what happens to the explorer's on-screen size and to how much forest fits around them. Run the prototype and compare. Restore the original, then try changing `8*dt` to `3*dt` in `follow()`. The camera should feel looser, without making the explorer smaller. These are two independent controls: zoom and follow speed.
+
+**Verify:** Open the standalone HTML. Check that the boulder is not visible from the Trailhead. Follow the tan route north, turn right through Midwood, then head north again. The boulder should come into view at Silver Ridge, yield three silver as before, and reset back to the Trailhead. `tests/woodland.test.js` checks camera scale, follow behavior, and a walkable simulation route through all three districts.
+
+## Checkpoint 01: The Woodland Clearing (original walkthrough)
+
+**What you can do:** Walk a tiny explorer around a hand-placed clearing, approach a marked boulder, mine three silver, and reset. The actual **Silver Hunt** comes later: generated terrain, an editor, and a goal of 10 silver. This boulder is a test instrument for controls and feedback, not the final adventure.
+
+### 1. Start with the game open
+
+Open the prebuilt HTML or run the project as shown in [README.md](README.md). Try to mine before moving. The prompt should tell you to get closer without giving you points. Follow the path to the blue-white crystals. When the proximity prompt changes, tap **E** three times with a brief space between taps. The crystals disappear one by one and the counter reaches three. Reset and make sure the silver and the explorer return to their original state.
+
+### 2. Walk the code in play order
+
+| Open this file | Look for | Why it's separate |
+| --- | --- | --- |
+| `index.html` and `src/style.css` | Canvas container, score, status, reset, and touch buttons | The instructions and controls are real HTML. They don't get painted into the 3D canvas, so focus, layout, and live text work like a webpage. |
+| `src/main.js` | `createView()`, `createInput()`, then `frame()` | The entry point wires the rest together. It doesn't decide how much silver a rock contains or what a tree looks like. |
+| `src/input.js` | `createInput()` and `sample()` | Converts keys and touch controls into the same tiny input object. The rules don't know which device the player used. |
+| `src/world.js` | `CLEARING` and `obstacles()` | Stores the authored level as data: bounds, spawn, ore, trees, and the trail. The same tree and ore coordinates feed the rules and the 3D view. A later generator can return this shape. |
+| `src/sim.js` | `startRun()`, `moveLeg()`, `canMine()`, `step()` | Owns the rules. Node can test it without a browser, WebGL, or images. |
+| `src/view.js` | `createView()`, `makeHero()`, `makeOre()`, `draw()` | Turns coordinates and run state into meshes, camera motion, and feedback without awarding any silver. |
+| `tests/sim.test.js` | `near()` and the depletion test | A test can place the hero at an exact point, tick the rules, and assert the outcome. It doesn't depend on how long a browser took to draw. |
+| `scripts/build.mjs` | Vite build and the standalone bundle | The standard output is for serving over HTTP. The standalone output embeds JavaScript and CSS so a family can open one local file without a terminal. |
+
+The loop to remember is **Input → Rules → View**. When debugging, ask where the first wrong thing appears. A key that never reaches `sample()` is an input bug. A point awarded too far away is a rules bug. A score that changes correctly while a crystal stays visible is a view bug.
+
+### 3. Trace one movement
+
+1. Holding **D** puts `KeyD` into the input set. `sample()` produces a positive x direction. Up maps to negative z. Three.js uses y for height, so the two ground axes are x and z.
+2. `frame()` adds elapsed time to an accumulator and advances the rules in 1/120-second steps. Rendering might happen less often. A stalled tab can't dump an unlimited amount of accumulated time into one frame.
+3. `step()` normalizes diagonal movement. Without normalization, moving right and up together would be about 1.41 times faster than moving only right.
+4. `moveLeg()` checks x and z separately. If the x step hits a tree, a clear z step can still go through. This makes the hero slide around simple blockers rather than snag on them. The trees have circular ground footprints, not giant colliders around their canopies.
+5. The view moves the hero mesh to the resulting position. The camera eases toward a fraction of that position with no rotation; the view can follow the kid without swinging the world around.
+
+### 4. Trace one mining press
+
+1. **E**, Space, and **Mine** all request the same action. When Space is used on a focused button it keeps its normal button behavior. Holding a keyboard key doesn't generate repeated mining swings.
+2. The frame loop latches the action until there's a rules step, then delivers it once. Calling the same action on every substep could turn one press into several hits.
+3. The rule checks center-to-center distance, whether any silver remains, and a short swing cooldown. A hit subtracts one from the boulder and adds one to the player's total. On the third hit, the result becomes `done`.
+4. The view reads `remaining` to show veins and a sparkle. The HTML score and status read the same run object. None of these UI changes award points.
+5. **Reset** creates a new run from the same authored level. No level objects need to remember how much was mined. This separation is what will let us replay a generated world later without rerolling it.
+
+### 5. Understand the camera before adding more world
+
+The camera is orthographic: distant objects don't shrink the way they do in a perspective camera. That gives the clearing a toy-diorama feel and keeps ore recognizable. The camera's **position offset** determines the viewing angle; its **left/right/top/bottom bounds** determine how much fits in frame. Those are separate controls. Wider screens show more of the set. In 01B, both wide and narrow screens follow the hero fully, but show different widths of the woodland.
+
+Try standing behind a tree beside the trail and approaching the boulder from both sides. Pay attention to moments where a canopy obscures your immediate next step. If this becomes frustrating on larger maps, test smaller foreground trees, a shifted trail, or selective fading before adding a freely rotating camera.
+
+### 6. Small developer experiment
+
+Increase `MINE_REACH` in `src/sim.js` from `1.82` to `2.2`. Before running it, predict which two things should change: the distance at which the prompt appears and the distance at which the swing succeeds. Walk toward the boulder and check that they still agree. Then put the value back and run `npm test`. If you want a regression exercise, add a test just outside the old reach but inside the new one and watch it fail before adjusting the constant.
+
+**Optional camera exercise:** Change the camera's y and z offsets in `draw()` from `14, 13` to `17, 11` without touching movement. Compare how easy it is to see the hero behind a tree. Restore the original angle or write down why the new one feels better.
+
+### 7. What to test before checkpoint 02
+
+- Can someone spot the boulder without being told where it is?
+- Is it obvious when they are close enough to mine, and can they tell the first swing worked?
+- Can they walk around the central tree without losing their bearings?
+- Does **Reset** work after all three hits? Does the browser stay put when the arrow keys are used?
+- Walk the narrow layout before assuming laptop results apply to touch. Emulation is not a substitute for a real-device feel test.
+
+Next checkpoint: move the same level data behind a seeded Woodland generator. Keep the camera and mining unchanged so we can tell what regeneration alone did.

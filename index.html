@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173637">
+  <meta name="description" content="Silver Rush: explore a Woodland generated as you walk.">
+  <title>Silver Rush · Generated Woodland</title>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div><div class="eyebrow">FIELD TEST &nbsp; 02</div><h1>Silver Rush<span>.</span></h1></div>
+    <div class="actions"><button type="button" id="replay" class="reset">Replay</button><button type="button" id="regenerate" class="reset primary">Regenerate</button></div>
+  </header>
+  <section class="stage" aria-label="Woodland trail">
+    <div id="view" class="view"></div>
+    <div class="hud">
+      <div class="eyebrow" id="district">Woodland · Trailhead</div>
+      <strong>Gather 10 silver</strong>
+      <span id="score" class="score">Silver: 0 / 10</span>
+    </div>
+    <div id="feedback" class="feedback" role="status" aria-live="polite">Follow the trail to the sparkling boulders.</div>
+    <div id="error" class="error" role="alert" hidden></div>
+  </section>
+  <footer class="controls">
+    <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span><kbd>E</kbd> / <kbd>Space</kbd> Mine nearby silver</span></div>
+    <button type="button" id="mine" class="mine">⛏ &nbsp; Mine</button>
+    <div class="dpad" aria-label="Touch movement controls">
+      <button type="button" data-dir="up" aria-label="Walk up">↑</button>
+      <button type="button" data-dir="left" aria-label="Walk left">←</button>
+      <button type="button" data-dir="down" aria-label="Walk down">↓</button>
+      <button type="button" data-dir="right" aria-label="Walk right">→</button>
+    </div>
+  </footer>
+  <p class="world-info" id="world-info">Woodland planning…</p>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
