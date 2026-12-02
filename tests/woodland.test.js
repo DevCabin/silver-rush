@@ -77,7 +77,7 @@ test("mined silver survives area eviction; Replay gets a fresh ledger",()=>{
   const before=stream.update(2).sections.find(s=>s.i===1);
   const ore=before.ores[0];
   run.x=ore.x;run.z=ore.z+1.55;
-  step(run,{mine:true},STEP,plan,before.trees,before.ores);
+  step(run,{use:true},STEP,plan,before.trees,before.ores);
   assert.equal(remainingAt(run,ore),ore.amount-1);
   assert.ok(stream.update(plan.spawn.z).removed.includes(before));
   const after=stream.update(2).sections.find(s=>s.i===1);

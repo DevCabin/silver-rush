@@ -1,0 +1,62 @@
+export const ANIMALS=Object.freeze({
+  chicken:Object.freeze({name:'Angry Chicken',hp:1,speed:2.9,notice:4.6,radius:.28}),
+  pig:Object.freeze({name:'Grumpy Pig',hp:2,speed:2.2,notice:4.3,radius:.40}),
+  bear:Object.freeze({name:'Hungry Bear',hp:3,speed:1.75,notice:5.2,radius:.57})
+});
+export const HEARTS=3;
+export const SWORD_REACH=2.05;
+const LEASH=6.8;
+const TRAILHEAD=7;
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+export function loadAnimals(run,specs){
+  return specs.map(spec=>{
+    if(!run.animals.has(spec.id)){
+      const {hp}=ANIMALS[spec.kind];
+      run.animals.set(spec.id,{...spec,x:spec.x,z:spec.z,homeX:spec.x,homeZ:spec.z,
+        hp,heading:Math.PI/2,alert:false,flash:0});
+    }
+    return run.animals.get(spec.id);
+  });
+}
+export function nearbyAnimal(run,animals,range){
+  let target=null, closest=range;
+  for(const animal of animals)if(animal.hp>0){
+    const d=distance(run,animal);
+    if(d<=closest){target=animal;closest=d;}
+  }
+  return target;
+}
+function advance(animal,target,speed,dt,blockers){
+  const dx=target.x-animal.x,dz=target.z-animal.z,d=Math.hypot(dx,dz);
+  if(d<.04)return;
+  const step=Math.min(d,speed*dt)/d, radius=ANIMALS[animal.kind].radius;
+  const blocked=(x,z)=>z>TRAILHEAD-.15||blockers.some(b=>Math.hypot(b.x-x,b.z-z)<b.radius+radius);
+  const x=animal.x+dx*step,z=animal.z+dz*step;
+  if(!blocked(x,animal.z))animal.x=x;
+  if(!blocked(animal.x,z))animal.z=z;
+  animal.heading=Math.atan2(dx,dz);
+}
+export function updateAnimals(run,animals,dt,blockers,spawn){
+  run.guard=Math.max(0,run.guard-dt);
+  for(const animal of animals){
+    animal.flash=Math.max(0,animal.flash-dt);
+    if(animal.hp<=0)continue;
+    const spec=ANIMALS[animal.kind], home={x:animal.homeX,z:animal.homeZ};
+    const chasing=run.z<TRAILHEAD-.25&&distance(run,home)<LEASH&&
+      distance(animal,run)<(animal.alert?spec.notice+1:spec.notice);
+    animal.alert=chasing;
+    advance(animal,chasing?run:home,chasing?spec.speed:1.6,dt,blockers);
+    if(!chasing||run.guard>0||distance(animal,run)>spec.radius+.43)continue;
+    run.hearts--;
+    run.guard=1.35;
+    run.result="bumped";
+    run.resultName=spec.name;
+    if(run.hearts===0){
+      run.x=spawn.x;run.z=spawn.z;run.heading=Math.PI;
+      run.walking=false;run.hearts=HEARTS;run.result="retreated";
+      for(const other of animals){other.x=other.homeX;other.z=other.homeZ;other.alert=false;}
+      break;
+    }
+  }
+}

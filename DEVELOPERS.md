@@ -6,7 +6,21 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 `vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`.
 
-To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 03**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 04**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+
+## Checkpoint 04: Woodland Critters
+
+Start with the pickaxe in slot 1. In Midwood, switch to the toy sword with **2**, get close to Angry Chicken, then tap **E**. It runs away instead of leaving a body. Switch back with **1** to mine. Grumpy Pig takes two swings; Hungry Bear takes three. The Trailhead is safe even if you lead an animal toward it.
+
+| Follow the action | File | What owns the behavior |
+| --- | --- | --- |
+| Press 1 or 2, or click a slot | `src/input.js`, `src/main.js` | Both set the same equipped tool; `aria-pressed` shows the active slot. |
+| Swing the tool | `src/sim.js`: `step()` | The action branches on equipment. The sword looks for a nearby animal; only the pickaxe can award silver. |
+| Enter a new section | `src/world.js`, `src/animals.js`: `loadAnimals()` | The seed places the animals. The run keeps each animal's state under a stable ID, so returning doesn't revive one you shooed away. |
+| An animal spots you or bumps you | `src/animals.js`: `updateAnimals()` | Each animal has a notice radius and speed, and won't stray far from home. Only one bump can count during a short protection window. The last heart sends you to spawn without touching your silver. |
+| See a tool or a creature | `src/view.js` | Models, hearts, short animations and a puff display the outcome; they don't decide it. |
+
+**Try this:** Change Angry Chicken's notice radius in `ANIMALS` and predict how close you must get before it follows. Then run `npm test`. The safe Trailhead test should still pass because the boundary check is independent of the notice radius. Replay starts a fresh hunt with all animals, hearts, and ore restored.
 
 ## Checkpoint 03: Create and Play
 

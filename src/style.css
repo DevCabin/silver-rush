@@ -42,3 +42,11 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 #hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie{display:block}
 .preview-coat{fill:#2ca99b}#hero-preview[data-outfit=berry] .preview-coat{fill:#b84182}#hero-preview[data-outfit=blue] .preview-coat{fill:#477bc4}
 #applied{margin-top:3px}
+.hotbar{display:flex;gap:6px;flex-wrap:wrap}
+.hotbar button{background:#254848;border:1px solid #79a497;border-radius:10px;min-height:44px;padding:7px 10px;color:#f4f5eb}
+.hotbar button[aria-pressed=true]{border-color:#ffe187;background:#fff0af;color:#203932;font-weight:800}
+.hotbar button[aria-pressed=true] kbd{background:#254848}
+.hearts{color:#ff959d;font-size:1rem;letter-spacing:.12em}
+.animal-info{color:#ffdd82;font-size:.78rem;font-weight:700}
+.animal-info:empty{display:none}
+@media(max-width:550px){.hotbar{flex-basis:100%}.controls .keys{gap:6px 10px}}

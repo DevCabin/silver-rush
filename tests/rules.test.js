@@ -23,7 +23,7 @@ test('three-per-swing mines a full ridge node, but a smaller node cannot give ex
   const [small]=generateSection(plan,1).ores,[big]=generateSection(plan,2).ores;
   function mine(node){
     run.x=node.x;run.z=node.z+1.55;run.swing=0;
-    step(run,{mine:true},STEP,plan,[],[node]);
+    step(run,{use:true},STEP,plan,[],[node]);
     assert.equal(remainingAt(run,node),0);
   }
   mine(small);assert.equal(run.silver,2);

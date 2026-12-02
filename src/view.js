@@ -91,8 +91,14 @@ function makeHero(scene){
   const legs=[-.145,.145].map(x=>mesh(g,ball,mat.boots,x,.19,.05,.115,.165,.15));
   const arm=new T.Group();arm.position.set(.3,.77,.02);g.add(arm);
   mesh(arm,ball,mat.cream,.035,-.15,0,.115,.19,.12);
-  const handle=mesh(arm,block,mat.bark,.03,-.19,.13,.055,.55,.06);handle.rotation.x=.73;
-  const head=mesh(arm,block,mat.boulder,.03,.01,.28,.32,.082,.091);head.rotation.z=.2;
+  const pick=new T.Group(),sword=new T.Group();arm.add(pick,sword);
+  const handle=mesh(pick,block,mat.bark,.03,-.19,.13,.055,.55,.06);handle.rotation.x=.73;
+  const head=mesh(pick,block,mat.boulder,.03,.01,.28,.32,.082,.091);head.rotation.z=.2;
+  const foam=pigment(0x60ddeb);
+  mesh(sword,block,mat.boots,.034,-.025,.12,.072,.23,.075);
+  mesh(sword,block,mat.hat,.034,.10,.17,.29,.075,.105);
+  const blade=mesh(sword,ball,foam,.034,.31,.19,.089,.27,.045);
+  blade.rotation.x=-.12;
   mesh(g,ball,coat,-.31,.63,.07,.105,.18,.112);
   let last=null;
   function dressHero(rules){
@@ -101,7 +107,7 @@ function makeHero(scene){
     coat.color.setHex(OUTFITS[rules.outfit]);
     for(const [name,part] of Object.entries(hats))part.visible=name===rules.hat;
   }
-  return {g,legs,arm,dressHero};
+  return {g,legs,arm,dressHero,pick,sword};
 }
 function makeOre(scene,o){
   const g=new T.Group();g.position.set(o.x,0,o.z);scene.add(g);
@@ -113,6 +119,49 @@ function makeOre(scene,o){
   const sparkle=mesh(g,chip,mat.silver,.05,1.68,.08,.17,.24,.17);
   sparkle.castShadow=false;
   return {veins,sparkle};
+}
+const fur={chicken:pigment(0xfff3dc),pig:pigment(0xe991a9),bear:pigment(0x9e643d)};
+const accent={chicken:pigment(0xf45b5e),pig:pigment(0xc25c7e),bear:pigment(0x583a31)};
+const puffMaterial=pigment(0xfff7db);
+function animalModel(scene,kind){
+  const root=new T.Group(),body=new T.Group();root.add(body);scene.add(root);
+  const base=fur[kind], trim=accent[kind];
+  const part=(m,x,y,z,a,b,c)=>mesh(body,ball,m,x,y,z,a,b,c);
+  const eye=(x,y,z)=>part(mat.boots,x,y,z,.055,.064,.033);
+  const feet=[];
+  if(kind==="chicken"){
+    part(base,0,.34,0,.32,.30,.37);
+    part(base,0,.67,.20,.24,.25,.25);
+    part(mat.hat,0,.59,.45,.10,.058,.113);
+    part(trim,0,.91,.18,.071,.10,.115);
+    part(base,0,.47,-.37,.15,.20,.10);
+    eye(-.103,.69,.398);eye(.103,.69,.398);
+    for(const x of [-.13,.13])feet.push(part(mat.hat,x,.062,.12,.060,.072,.094));
+  }else if(kind==="pig"){
+    part(base,0,.38,-.06,.42,.35,.52);
+    part(base,0,.55,.28,.35,.30,.33);
+    part(trim,0,.45,.54,.23,.166,.14);
+    for(const x of [-.21,.21]){
+      part(trim,x,.81,.30,.104,.134,.086);
+      eye(x*.75,.62,.535);
+      part(mat.boots,x*.48,.46,.662,.031,.044,.018);
+      for(const z of [-.31,.29])feet.push(part(trim,x,.145,z,.092,.145,.101));
+    }
+  }else{
+    part(base,0,.63,-.12,.56,.57,.66);
+    part(base,0,.97,.33,.44,.39,.42);
+    part(mat.cream,0,.84,.679,.268,.170,.197);
+    part(trim,0,.91,.842,.125,.079,.057);
+    for(const x of [-.31,.31]){
+      part(trim,x,1.28,.30,.13,.13,.11);
+      eye(x*.64,.99,.68);
+      for(const z of [-.40,.24])feet.push(part(trim,x,.19,z,.132,.18,.13));
+    }
+  }
+  const baseZ=feet.map(f=>f.position.z);
+  const puff=mesh(root,ball,puffMaterial,0,.36,0,.38);puff.castShadow=false;
+  puff.visible=false;
+  return {root,body,feet,baseZ,puff};
 }
 function dress(scene,world){
   // Decorative flowers and stones don't create hidden blockers.
@@ -171,7 +220,8 @@ export function createView(host,world){
     const group=new T.Group();
     makeTrail(group,section);makeForest(group,section.trees);dress(group,section);
     const ore=section.ores.map(node=>({node,...makeOre(group,node)}));
-    scene.add(group);loaded.set(section.i,{group,ore});
+    const beasts=section.enemies.map(spec=>({id:spec.id,...animalModel(group,spec.kind)}));
+    scene.add(group);loaded.set(section.i,{group,ore,beasts});
   }
   function removeSection(i){
     const entry=loaded.get(i);if(!entry)return;
@@ -186,6 +236,7 @@ export function createView(host,world){
     changeSections({added,removed}){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
+    recenter(){armed=false;},
     reset(){armed=false;for(const i of loaded.keys())removeSection(i);},
     draw(run,dt,near){
     phase+=dt;
@@ -195,6 +246,7 @@ export function createView(host,world){
     cam.position.set(focus.x,14,focus.z+13);
     cam.lookAt(focus.x,0,focus.z);
     hero.dressHero(run.rules);
+    hero.pick.visible=run.tool==="pickaxe";hero.sword.visible=run.tool==="sword";
     hero.g.position.set(run.x,0,run.z);hero.g.rotation.y=run.heading;
     const stride=run.walking?Math.sin(phase*14)*.09:0;
     hero.legs[0].position.z=.05+stride;hero.legs[1].position.z=.05-stride;
@@ -205,6 +257,17 @@ export function createView(host,world){
       item.sparkle.visible=left>0;item.sparkle.rotation.y=phase*2.1;
       item.sparkle.position.y=1.62+Math.sin(phase*3.8)*.12;
       item.sparkle.scale.setScalar((near?.id===item.node.id ? .23 : .16)*(1+.24*Math.sin(phase*5)));
+    }
+    for(const {beasts} of loaded.values())for(const model of beasts){
+      const a=run.animals.get(model.id);
+      if(!a){model.root.visible=false;continue;}
+      model.root.visible=a.hp>0||a.flash>0;
+      model.root.position.set(a.x,0,a.z);model.root.rotation.y=a.heading;
+      model.body.visible=a.hp>0;
+      model.body.position.y=a.alert?Math.abs(Math.sin(phase*15))*.09:0;
+      model.feet.forEach((f,j)=>{f.position.z=model.baseZ[j]+(a.alert?Math.sin(phase*16+j*Math.PI)*.065:0);});
+      model.puff.visible=a.hp===0&&a.flash>0;
+      model.puff.scale.setScalar(.28+(.26-a.flash)*1.4);
     }
     renderer.render(scene,cam);
   }};

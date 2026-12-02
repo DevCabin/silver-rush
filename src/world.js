@@ -54,13 +54,15 @@ export function generateSection(plan,i){
     return {id:i+":"+j,x:trailX(plan,i,z)+2.05*side,z,amount,radius:.81};
   });
 
+  const enemies=(i===1?[['chicken',3.65,1],['pig',-4.65,-1]]:i===2?[['bear',-13.15,-1]]:[])
+    .map(([kind,z,side])=>({id:i+':'+kind,kind,z,x:trailX(plan,i,z)+side*2.7}));
   const trees=[],flowers=[],stones=[], signs=[];
   for(let row=0;row<4;row++){
     for(let col=0;col<14;col++){
       const x=-26+col*4+(rng()-.5)*2.8,z=top-1.7-row*3.5+(rng()-.5)*1.75;
       const scale=.75+.5*rng();
       const offset=Math.abs(x-trailX(plan,i,z));
-      if(offset<3.55||rng()<.25||ores.some(o=>Math.hypot(o.x-x,o.z-z)<2.85))continue;
+      if(offset<3.55||rng()<.25||[...ores,...enemies].some(o=>Math.hypot(o.x-x,o.z-z)<2.85))continue;
       trees.push({x,z,scale,radius:.63*scale});
     }
   }
@@ -71,7 +73,7 @@ export function generateSection(plan,i){
   }
   if(i>0)for(const o of ores) stones.push([o.x-1.1,o.z+.5],[o.x+.97,o.z-.39]);
   signs.push([trailX(plan,i,top-1.3)-1.22,top-1.3]);
-  return {i,top,bottom,path,trees,ores,flowers,stones,signs};
+  return {i,top,bottom,path,trees,ores,flowers,stones,signs,enemies};
 }
 export function createStreamer(plan){
   let active=new Map();

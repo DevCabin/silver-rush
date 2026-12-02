@@ -1,7 +1,7 @@
 # Silver Rush
 ## Product, game design, and build plan
 
-**Status:** Working plan. The movement prototype, streamed Woodland, and first creator controls are playable.
+**Status:** Working plan. The movement prototype, streamed Woodland, first creator controls, and the Woodland critters are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
 **First playable milestone:** The Silver Hunt.
 

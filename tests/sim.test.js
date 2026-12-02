@@ -40,21 +40,21 @@ test("ore is solid and the player can mine it from nearby",()=>{
 });
 test("out of range gives no silver",()=>{
   const r=startRun(plan);
-  tick(r,{mine:true});assert.equal(r.result,"far");assert.equal(r.silver,0);
+  tick(r,{use:true});assert.equal(r.result,"far");assert.equal(r.silver,0);
 });
 test("cooldown prevents double hits",()=>{
-  const r=near();tick(r,{mine:true});tick(r,{mine:true});
+  const r=near();tick(r,{use:true});tick(r,{use:true});
   assert.equal(r.silver,1);assert.equal(remainingAt(r,ores[0]),1);
 });
 test("depleted nodes do not award again",()=>{
-  const r=near();for(let i=0;i<3;i++){tick(r,{mine:true});advance(r,{},40);}
+  const r=near();for(let i=0;i<3;i++){tick(r,{use:true});advance(r,{},40);}
   assert.equal(r.silver,2);assert.equal(r.result,"empty");
 });
 test("all four nodes add up to exactly 10 and finish the hunt",()=>{
   const r=startRun(plan);
   for(const node of ores){
     r.x=node.x;r.z=node.z+1.55;
-    for(let i=0;i<node.amount;i++){tick(r,{mine:true});advance(r,{},40);}
+    for(let i=0;i<node.amount;i++){tick(r,{use:true});advance(r,{},40);}
   }
   assert.equal(r.silver,plan.goal);assert.equal(r.result,"done");
 });

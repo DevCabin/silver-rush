@@ -4,11 +4,14 @@ import {createStreamer,districtAt,makePlan,SECTION_COUNT} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
 import {adventureRules} from "./rules.js";
+import {ANIMALS,HEARTS,SWORD_REACH,loadAnimals,nearbyAnimal} from "./animals.js";
 
 const feedback=document.querySelector("#feedback"),score=document.querySelector("#score");
 const district=document.querySelector("#district"),telemetry=document.querySelector("#world-info");
 const replay=document.querySelector("#replay"),reroll=document.querySelector("#regenerate");
-const mine=document.querySelector("#mine");
+const mine=document.querySelector("#mine"), hearts=document.querySelector("#hearts");
+const animalInfo=document.querySelector("#animal-info");
+const hotbar=[...document.querySelectorAll("[data-tool]")];
 const creator=document.querySelector("#creator"), editor=document.querySelector("#creator-form");
 const applied=document.querySelector("#applied"), preview=document.querySelector("#hero-preview");
 try {
@@ -16,7 +19,7 @@ try {
   const view=createView(document.querySelector("#view"),plan);
   const input=createInput();
   let last=performance.now(),carry=0,notice=0,queued=false;
-  let blockers=[],ores=[],active=[];
+  let blockers=[],ores=[],animals=[],active=[];
   const messages={
     far:"Get close to a sparkling boulder first.",
     hit:"Silver found! Swing again.",
@@ -31,15 +34,36 @@ try {
     active=change.sections;
     ores=active.flatMap(s=>s.ores);
     blockers=[...active.flatMap(s=>s.trees),...ores];
+    animals=loadAnimals(run,active.flatMap(s=>s.enemies));
     telemetry.textContent="Seed "+plan.seed+" · "+active.length+"/"+SECTION_COUNT+" sections nearby";
   }
   function setText(node,text){if(node.textContent!==text)node.textContent=text;}
   function paint(near){
     setText(district,"Woodland · "+districtAt(run.z));
     setText(score,"Silver: "+run.silver+" / "+plan.goal);
-    setText(feedback,run.silver>=plan.goal?messages.done:notice>0?messages[run.result]:
+    setText(hearts,"♥".repeat(run.hearts)+"♡".repeat(HEARTS-run.hearts));
+    const heartLabel=run.hearts+" of "+HEARTS+" hearts";
+    if(hearts.getAttribute("aria-label")!==heartLabel)hearts.setAttribute("aria-label",heartLabel);
+    const animal=nearbyAnimal(run,animals,6),name=animal && ANIMALS[animal.kind].name;
+    setText(animalInfo,name?(animal.alert?"Watch out: ":"Nearby: ")+name:"");
+    const combat={
+      swordMiss:"Get closer to an animal to shoo it.",
+      shooHit:run.resultName+" is getting spooked!",
+      shooed:run.resultName+" ran away!",
+      bumped:run.resultName+" bumped you! Get some space.",
+      retreated:"Back at the Trailhead with all your silver."
+    };
+    const hint=run.tool==="sword"?
+      (animal && Math.hypot(run.x-animal.x,run.z-animal.z)<=SWORD_REACH?"Press E or Shoo to swing your toy sword.":"Toy sword equipped. Press 1 for the pickaxe."):
       near&&remainingAt(run,near)>0?"Press E or Mine to gather silver.":
-      near?messages.empty:"Follow the trail to the sparkling boulders.");
+      near?messages.empty:"Follow the trail to the sparkling boulders.";
+    setText(feedback,notice>0&&combat[run.result]?combat[run.result]:
+      run.silver>=plan.goal?messages.done:notice>0&&messages[run.result]?messages[run.result]:hint);
+    for(const button of hotbar){
+      const pressed=String(button.dataset.tool===run.tool);
+      if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
+    }
+    setText(mine,run.tool==="sword"?"Shoo · E":"Mine · E");
   }
   function clearTime(){carry=0;last=performance.now();queued=false;}
   function begin(seed,rules=run.rules){
@@ -77,13 +101,20 @@ try {
   function frame(now){
     const dt=Math.max(0,Math.min((now-last)/1000,.05));last=now;carry+=dt;
     const state=input.sample();
-    queued ||= state.mine;
+    queued ||= state.use;
+    if(state.tool)run.tool=state.tool;
     while(carry>=STEP){
       // One tap belongs to one tick even when the frame needs several ticks.
       const action=queued;
       queued=false;
-      step(run,{...state,mine:action},STEP,plan,blockers,ores);
-      if(action&&run.result!=="start")notice=1.4;
+      const before=run.hearts,beforeGuard=run.guard;
+      if(run.result==="retreated"||run.result==="bumped")run.result=notice>0?run.result:"start";
+      step(run,{...state,use:action},STEP,plan,blockers,ores,animals);
+      if(action&&run.result!=="start"||run.hearts!==before)notice=1.6;
+      if(run.result==="retreated"&&run.guard>beforeGuard){
+        view.recenter();
+        syncSections();
+      }
       carry-=STEP;
     }
     syncSections();
@@ -99,6 +130,7 @@ try {
   error.textContent="The 3D view could not start. Try opening this in a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
   replay.disabled=true;reroll.disabled=true;mine.disabled=true;
   editor.querySelectorAll("select,button").forEach(b=>b.disabled=true);
+  hotbar.forEach(b=>b.disabled=true);
   document.querySelectorAll("[data-dir]").forEach(b=>b.disabled=true);
   console.error(err);
 }

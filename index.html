@@ -10,7 +10,7 @@
 <body>
 <main class="shell">
   <header class="masthead">
-    <div><div class="eyebrow">FIELD TEST &nbsp; 03</div><h1>Silver Rush<span>.</span></h1></div>
+    <div><div class="eyebrow">FIELD TEST &nbsp; 04</div><h1>Silver Rush<span>.</span></h1></div>
     <div class="actions"><button type="button" id="replay" class="reset">Replay</button><button type="button" id="regenerate" class="reset primary">Regenerate</button></div>
   </header>
   <details id="creator" class="creator">
@@ -39,13 +39,19 @@
       <div class="eyebrow" id="district">Woodland · Trailhead</div>
       <strong>Gather 10 silver</strong>
       <span id="score" class="score">Silver: 0 / 10</span>
+      <span id="hearts" class="hearts" role="img" aria-label="3 of 3 hearts">♥♥♥</span>
+      <span id="animal-info" class="animal-info"></span>
     </div>
     <div id="feedback" class="feedback" role="status" aria-live="polite">Follow the trail to the sparkling boulders.</div>
     <div id="error" class="error" role="alert" hidden></div>
   </section>
   <footer class="controls">
-    <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span><kbd>E</kbd> / <kbd>Space</kbd> Mine nearby silver</span></div>
-    <button type="button" id="mine" class="mine">⛏ &nbsp; Mine</button>
+    <div class="hotbar" role="group" aria-label="Inventory">
+      <button type="button" data-tool="pickaxe" aria-pressed="true"><kbd>1</kbd> Pickaxe</button>
+      <button type="button" data-tool="sword" aria-pressed="false"><kbd>2</kbd> Toy sword</button>
+    </div>
+    <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span><kbd>E</kbd> / <kbd>Space</kbd> Use tool</span></div>
+    <button type="button" id="mine" class="mine">Mine · E</button>
     <div class="dpad" aria-label="Touch movement controls">
       <button type="button" data-dir="up" aria-label="Walk up">↑</button>
       <button type="button" data-dir="left" aria-label="Walk left">←</button>

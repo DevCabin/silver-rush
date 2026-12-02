@@ -1,5 +1,6 @@
 import {makePlan} from "./world.js";
 import {adventureRules} from "./rules.js";
+import {ANIMALS,HEARTS,SWORD_REACH,nearbyAnimal,updateAnimals} from "./animals.js";
 
 export const STEP=1/120;
 export const SPEED=4.2;
@@ -11,7 +12,7 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export function startRun(plan=makePlan(),rules=undefined){
   return {x:plan.spawn.x,z:plan.spawn.z,heading:Math.PI,walking:false,
-    rules:adventureRules(rules),silver:0,oreLeft:new Map(),swing:0,result:"start"};
+    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:""};
 }
 export function remainingAt(run,node){return run.oreLeft.get(node.id)??node.amount;}
 export function nearestOre(run,ores){
@@ -28,8 +29,8 @@ function moveLeg(run,axis,amount,plan,blockers){
   const point={x:run.x,z:run.z,[axis]:next};
   if(!blockers.some(o=>distance(point,o)<o.radius+HERO_RADIUS))run[axis]=next;
 }
-export function step(run,input,dt,plan,blockers,ores){
-  const {x=0,z=0,mine=false}=input;
+export function step(run,input,dt,plan,blockers,ores,animals=[]){
+  const {x=0,z=0,use=false}=input;
   const len=Math.hypot(x,z),beforeX=run.x,beforeZ=run.z;
   if(len>0){
     const scale=SPEED*dt/Math.max(1,len);
@@ -39,7 +40,18 @@ export function step(run,input,dt,plan,blockers,ores){
   }
   run.walking=run.x!==beforeX||run.z!==beforeZ;
   run.swing=Math.max(0,run.swing-dt);
-  if(mine&&run.swing===0){
+  if(use&&run.swing===0 && run.tool==="sword"){
+    const animal=nearbyAnimal(run,animals,SWORD_REACH);
+    run.swing=SWING_TIME;
+    if(!animal)run.result="swordMiss";
+    else {
+      run.heading=Math.atan2(animal.x-run.x,animal.z-run.z);
+      run.guard=Math.max(run.guard,.36);
+      animal.hp--;animal.flash=.26;
+      run.result=animal.hp?"shooHit":"shooed";
+      run.resultName=ANIMALS[animal.kind].name;
+    }
+  }else if(use&&run.swing===0){
     const node=nearestOre(run,ores);
     if(!node)run.result="far";
     else if(!remainingAt(run,node))run.result="empty";
@@ -54,5 +66,6 @@ export function step(run,input,dt,plan,blockers,ores){
       run.result=run.silver>=plan.goal?"done":left?"hit":"depleted";
     }
   }
+  updateAnimals(run,animals,dt,blockers,plan.spawn);
   return run;
 }
