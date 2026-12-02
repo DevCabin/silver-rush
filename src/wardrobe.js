@@ -33,8 +33,16 @@ export const SHOP=Object.freeze(Object.entries(unlocks)
   .map(([id,item])=>Object.freeze({...item,key:id})).sort((a,b)=>a.cost-b.cost));
 export const WALLET_KEY="silver-rush-wardrobe-v1";
 
+const isLocked=(slot,option,owned)=>Boolean(option.cost&&!owned.includes(key(slot,option.id)));
 export function availableOptions(slot,owned){
-  return CATALOG[slot].filter(option=>!option.cost||owned.includes(key(slot,option.id)));
+  return CATALOG[slot].filter(option=>!isLocked(slot,option,owned));
+}
+export function pickerOptions(slot,owned){
+  return CATALOG[slot].map(option=>{
+    const locked=isLocked(slot,option,owned);
+    return {id:option.id,disabled:locked,
+      label:locked?option.name+" · "+option.cost+" silver · Locked":option.name};
+  });
 }
 export function normalizeLook(raw,owned=null){
   return Object.fromEntries(SLOTS.map(slot=>[

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,lookColors,normalizeWardrobe,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
+import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,pickerOptions,lookColors,normalizeWardrobe,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
 import {startRun,step,STEP} from "../src/sim.js";
 import {makePlan,generateSection} from "../src/world.js";
 
@@ -10,6 +10,18 @@ test("starter looks stay free, paid choices are locked until owned",()=>{
   assert.equal(SHOP.length,6);
   assert.deepEqual(normalizeWardrobe({look:{hat:"bucket",hatColor:"sunrise",outfit:"fern",outfitType:"vest"}}).look,LOOK_DEFAULTS);
   assert.notEqual(lookColors({...LOOK_DEFAULTS,hat:"cap"}).hat,lookColors(LOOK_DEFAULTS).hat);
+});
+test("every paid look is listed with its price and disabled until bought",()=>{
+  const wallet=normalizeWardrobe({balance:50});
+  for(const item of SHOP){
+    const before=pickerOptions(item.slot,wallet.owned).find(o=>o.id===item.id);
+    assert.equal(before.disabled,true);
+    assert.equal(before.label,item.name+" · "+item.cost+" silver · Locked");
+    const after=unlockItem(wallet,item.key);
+    const bought=pickerOptions(item.slot,after.owned).find(o=>o.id===item.id);
+    assert.deepEqual(bought,{id:item.id,disabled:false,label:item.name});
+  }
+  assert.ok(pickerOptions("hat",wallet.owned).some(o=>o.id==="explorer"&&!o.disabled));
 });
 test("an unlock is affordable, one-time, and auto-selects just its slot",()=>{
   const id="hatColor:sunrise",start=normalizeWardrobe({balance:2,look:{hat:"cap",outfit:"berry"}});

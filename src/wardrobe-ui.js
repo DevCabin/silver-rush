@@ -1,4 +1,4 @@
-import {SHOP,SLOTS,availableOptions,lookColors,normalizeLook,loadWardrobe,saveWardrobe,earnSilver,unlockItem} from "./wardrobe.js";
+import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,loadWardrobe,saveWardrobe,earnSilver,unlockItem} from "./wardrobe.js";
 
 const cssColor=n=>"#"+n.toString(16).padStart(6,"0");
 const category={hat:"Hat",hatColor:"Hat color",outfit:"Clothing color",outfitType:"Clothing style"};
@@ -12,7 +12,11 @@ export function createWardrobeUI(editor,preview){
   let state=loadWardrobe(storage);
   function refreshChoices(){
     for(const slot of SLOTS){
-      select[slot].replaceChildren(...availableOptions(slot,state.owned).map(o=>new Option(o.name,o.id)));
+      select[slot].replaceChildren(...pickerOptions(slot,state.owned).map(item=>{
+        const option=new Option(item.label,item.id);
+        option.disabled=item.disabled;
+        return option;
+      }));
       select[slot].value=state.look[slot];
     }
     const colors=lookColors(state.look);
