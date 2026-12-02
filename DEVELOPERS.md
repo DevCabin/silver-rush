@@ -2,6 +2,12 @@
 
 This is a living guide. Each checkpoint adds the reason for the change, a small experiment you can try, and a way to tell whether it worked. You do not need to write the boilerplate from scratch.
 
+## Live playtest build
+
+`vercel.json` is the deployment contract. Vercel gets the source from GitHub, uses Node 24, installs locked dependencies with `npm ci`, and runs `npm run build`. Vite produces the site in `dist/`, and the staging script also makes a standalone HTML file in the repo root for local use. The live playtest serves only `dist/`.
+
+To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **FIELD TEST 03**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
+
 ## Checkpoint 03: Create and Play
 
 **Try the loop:** Open **Customize adventure**, choose a new hat and outfit, and compare them in the small preview. Pick **Up to 3 silver**, then click **Play changes**. Find the same first boulder you used at one silver per swing. It only starts with two silver, so the new setting empties it in one swing and adds exactly two. A three-silver boulder at Silver Ridge awards all three at once.

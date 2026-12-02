@@ -15,7 +15,7 @@ Extract the ZIP and open **Silver-Rush-03-Create-and-Play.html** in your browser
 
 ### Open the project as a developer
 
-Start in the folder containing `package.json`. Use Node 22.12 or newer; this checkpoint was built with Node 24.22.3.
+Start in the folder containing `package.json`. Use Node 24; this checkpoint was built with Node 24.22.3.
 
 ```text
 npm ci
@@ -29,5 +29,9 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` if PowerShell blocks the 
 | `npm test` | The rules tests run without WebGL or a browser. |
 | `npm run build` | Produces the ordinary website in `dist/` and a self-contained `Silver-Rush-03-Create-and-Play.html` in the project root. |
 | `npm run preview` | Serves the built `dist/` site locally after a build. |
+
+## Deploy the playtest to Vercel
+
+Import [DevCabin/silver-rush](https://github.com/DevCabin/silver-rush) as a Vercel project. Keep the repository root, Vite preset, and production branch `main`. The checked-in `vercel.json` pins `npm ci`, `npm run build`, and the `dist/` output. No environment variables or backend are needed. Once Git is connected, commits to `main` update the production playtest. Open the deployment and verify **Customize adventure → Play changes**.
 
 Read [DEVELOPERS.md](DEVELOPERS.md) for the walkthrough and [PLAN.md](PLAN.md) for what comes after this checkpoint.
