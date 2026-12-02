@@ -1,7 +1,7 @@
 import * as T from "three";
 import {makeLanternView} from "./mission-view.js";
 import {framing,follow} from "./camera.js";
-import {remainingAt,SWING_TIME} from "./sim.js";
+import {remainingAt,SWING_TIME,HEART_DROP_DELAY} from "./sim.js";
 import {CATALOG,lookColors} from "./wardrobe.js";
 const TAU=Math.PI*2;
 const pigment=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.87,...extra});
@@ -222,6 +222,21 @@ function dress(scene,world){
     mesh(sign,chip,mat.silver,.04,.76,.071,.13,.085,.021);
   }
 }
+// Two reusable camera-facing icons. The half heart keeps a visible outline.
+function heartMaterial(half){
+  const stamp=document.createElement("canvas");stamp.width=stamp.height=96;
+  const ctx=stamp.getContext("2d");
+  const shape=new Path2D("M48 79C39 73 12 55 12 34C12 16 34 10 48 27C62 10 84 16 84 34C84 55 57 73 48 79Z");
+  ctx.shadowColor="#ff8aa4";ctx.shadowBlur=10;
+  ctx.fillStyle=half?"#613348":"#ff638c";ctx.fill(shape);
+  ctx.shadowBlur=0;
+  if(half){
+    ctx.save();ctx.clip(shape);ctx.fillStyle="#ff638c";ctx.fillRect(0,0,48,96);ctx.restore();
+  }
+  ctx.strokeStyle="#ffe7e9";ctx.lineWidth=4;ctx.stroke(shape);
+  const texture=new T.CanvasTexture(stamp);texture.colorSpace=T.SRGBColorSpace;
+  return new T.SpriteMaterial({map:texture,depthWrite:false,toneMapped:false});
+}
 export function createView(host,world){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
@@ -245,6 +260,7 @@ export function createView(host,world){
   const ground=mesh(scene,new T.PlaneGeometry(100,100),pigment(0x9ac6a9),0,-1.04,0);
   ground.rotation.x=-Math.PI/2;ground.castShadow=false;
   const hero=makeHero(scene),loaded=new Map();
+  const heartArt={half:heartMaterial(true),full:heartMaterial(false)};
   const cam=new T.OrthographicCamera(-9,9,6,-6,.1,100);
   const focus={x:0,z:0};
   let phase=0,armed=false,storyView=null;
@@ -307,7 +323,17 @@ export function createView(host,world){
       item.sparkle.scale.setScalar((near?.id===item.node.id ? .23 : .16)*(1+.24*Math.sin(phase*5)));
     }
     for(const {beasts} of loaded.values())for(const model of beasts){
-      const a=run.animals.get(model.id);
+      const a=run.animals.get(model.id),drop=run.heartDrops.get(model.id);
+      if(drop){
+        if(!model.heart){
+          model.heart=new T.Sprite(drop.value===.5?heartArt.half:heartArt.full);
+          model.root.parent.add(model.heart);
+        }
+        model.heart.visible=true;
+        const rise=1-drop.delay/HEART_DROP_DELAY;
+        model.heart.position.set(drop.x,.41+rise*.63+Math.sin(phase*4+drop.x)*.17,drop.z);
+        model.heart.scale.setScalar((drop.value===.5?.86:1.08)*Math.min(1,.16+rise*1.7));
+      }else if(model.heart)model.heart.visible=false;
       if(!a){model.root.visible=false;continue;}
       model.root.visible=a.hp>0||a.flash>0;
       model.root.position.set(a.x,0,a.z);model.root.rotation.y=a.heading;

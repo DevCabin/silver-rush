@@ -52,3 +52,63 @@ test('bumps have a cooldown; the last heart returns you safely with your silver'
   assert.deepEqual({x:run.x,z:run.z},plan.spawn);
   assert.equal(run.hearts,HEARTS);assert.equal(run.silver,4);assert.equal(run.result,'retreated');
 });
+
+test('the final shoo drops one heart at the animal, with size deciding its value',()=>{
+  for(const [kind,value] of Object.entries({chicken:.5,goose:.5,pig:1,raccoon:1,bear:1})){
+    const {run,animal}=fixture(kind);
+    Object.assign(run,{x:animal.x,z:animal.z+1.45,tool:'sword'});
+    for(let i=0;i<ANIMALS[kind].hp;i++){
+      run.swing=0;
+      step(run,{use:true},STEP,plan,[],[],[animal]);
+      assert.equal(run.heartDrops.size,animal.hp?0:1);
+    }
+    const drop=run.heartDrops.get(animal.id);
+    assert.equal(drop.value,value);
+    assert.deepEqual([drop.x,drop.z],[animal.x,animal.z]);
+    run.swing=0;
+    step(run,{use:true},STEP,plan,[],[],[animal]);
+    assert.strictEqual(run.heartDrops.get(animal.id),drop);
+    assert.equal(startRun(plan).heartDrops.size,0);
+  }
+});
+
+test('drops wait through the poof, survive unloaded animals, and heal once without overflowing',()=>{
+  for(const [kind,start,expected] of [['chicken',2,2.5],['bear',1.5,2.5],['pig',2.5,3]]){
+    const {run,animal}=fixture(kind);
+    animal.hp=1;
+    Object.assign(run,{x:animal.x,z:animal.z,tool:'sword'});
+    step(run,{use:true},STEP,plan,[],[],[animal]);
+    const drop=run.heartDrops.get(animal.id);
+    run.hearts=start;
+    step(run,{},STEP,plan,[],[]);
+    assert.equal(run.hearts,start);
+    run.x+=1;
+    for(let i=0;i<60;i++)step(run,{},STEP,plan,[],[]);
+    assert.equal(run.hearts,start);
+    assert.equal(drop.delay,0);
+    run.x=drop.x;
+    step(run,{},STEP,plan,[],[]);
+    assert.equal(run.hearts,expected);
+    assert.equal(run.healed,expected-start);
+    assert.equal(run.heartDrops.size,0);
+    step(run,{},STEP,plan,[],[]);
+    assert.equal(run.healed,0);
+    assert.equal(run.hearts,expected);
+  }
+});
+
+test('full health leaves the heart available, and a bump on half a heart retreats safely',()=>{
+  const {run,animal}=fixture('goose');
+  Object.assign(run,{x:animal.x,z:animal.z,tool:'sword'});
+  step(run,{use:true},STEP,plan,[],[],[animal]);
+  for(let i=0;i<60;i++)step(run,{},STEP,plan,[],[]);
+  assert.equal(run.hearts,HEARTS);
+  assert.equal(run.heartDrops.size,1);
+  const [bear]=loadAnimals(run,[specs.find(s=>s.kind==='bear')]);
+  Object.assign(run,{hearts:.5,x:bear.x,z:bear.z,guard:0,silver:2});
+  step(run,{},STEP,plan,[],[],[bear]);
+  assert.equal(run.result,'retreated');
+  assert.equal(run.hearts,HEARTS);
+  assert.equal(run.silver,2);
+  assert.equal(run.heartDrops.size,1);
+});

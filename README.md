@@ -1,5 +1,5 @@
 # Silver Rush
-## Checkpoint 10: More ways to tune the Woodland
+## Checkpoint 11: Floating hearts
 
 A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woodland builds nearby sections as you walk. Play a short story mission or the original ten-silver hunt. This is a browser prototype, not a native desktop installer.
 
@@ -19,6 +19,7 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 - **Inventory:** press 1 for the pickaxe, 2 for the toy sword, or click a hotbar slot.
 - **Use the equipped tool:** E, Space, or the on-screen **Mine / Shoo** button. The pickaxe collects silver. The toy sword sends animals running.
 - **Critters:** Angry Chicken and Silly Goose take one swing to shoo, Grumpy Pig and Sneaky Raccoon take two, and Hungry Bear takes three. None spawn at the Trailhead. If you lose your last heart, you return to the Trailhead with your silver.
+- **Heal:** Shooed chickens and geese leave a floating half heart. Pigs, bears, and raccoons leave a full heart. Walk over the pickup to heal. At full health, hearts stay put for later.
 - **Finish the lantern mission:** find the lens in Midwood, gather 4 silver, and use the beacon at the end of Silver Ridge. **Remix adventure** brings you back to the workshop.
 - **Finish the classic hunt:** gather 10 silver. Each mining district has one boulder near the trail and another hidden in a grove. A mined boulder stays mined when you leave and return.
 - **Sound effects:** steps, mining, and shooing make short sounds. Use the Sound button in the play header to mute them. There’s no music.

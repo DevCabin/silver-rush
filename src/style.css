@@ -45,7 +45,12 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .hotbar button{background:#254848;border:1px solid #79a497;border-radius:10px;min-height:44px;padding:7px 10px;color:#f4f5eb}
 .hotbar button[aria-pressed=true]{border-color:#ffe187;background:#fff0af;color:#203932;font-weight:800}
 .hotbar button[aria-pressed=true] kbd{background:#254848}
-.hearts{color:#ff959d;font-size:1rem;letter-spacing:.12em}
+.hearts{display:inline-flex;gap:.13em;font-size:1rem}
+.hearts>span{position:relative;color:#bc8a95}
+.hearts>span::after{content:"♥";position:absolute;inset:0;clip-path:inset(0 100% 0 0);color:#ff959d}
+.hearts>span[data-fill=half]::after{clip-path:inset(0 50% 0 0)}
+.hearts>span[data-fill=full]::after{clip-path:none}
+.hearts>span[data-fill=empty]{color:#866977}
 .animal-info{color:#ffdd82;font-size:.78rem;font-weight:700}
 .animal-info:empty{display:none}
 @media(max-width:550px){.hotbar{flex-basis:100%}.controls .keys{gap:6px 10px}}

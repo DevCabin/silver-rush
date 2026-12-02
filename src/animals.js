@@ -1,9 +1,9 @@
 export const ANIMALS=Object.freeze({
-  chicken:Object.freeze({name:'Angry Chicken',hp:1,speed:2.9,notice:4.6,radius:.28}),
-  pig:Object.freeze({name:'Grumpy Pig',hp:2,speed:2.2,notice:4.3,radius:.40}),
-  bear:Object.freeze({name:'Hungry Bear',hp:3,speed:1.75,notice:5.2,radius:.57}),
-  goose:Object.freeze({name:'Silly Goose',hp:1,speed:2.5,notice:4.3,radius:.34}),
-  raccoon:Object.freeze({name:'Sneaky Raccoon',hp:2,speed:2.65,notice:3.9,radius:.37})
+  chicken:Object.freeze({name:'Angry Chicken',hp:1,heart:.5,speed:2.9,notice:4.6,radius:.28}),
+  pig:Object.freeze({name:'Grumpy Pig',hp:2,heart:1,speed:2.2,notice:4.3,radius:.40}),
+  bear:Object.freeze({name:'Hungry Bear',hp:3,heart:1,speed:1.75,notice:5.2,radius:.57}),
+  goose:Object.freeze({name:'Silly Goose',hp:1,heart:.5,speed:2.5,notice:4.3,radius:.34}),
+  raccoon:Object.freeze({name:'Sneaky Raccoon',hp:2,heart:1,speed:2.65,notice:3.9,radius:.37})
 });
 export const HEARTS=3;
 export const SWORD_REACH=2.05;
@@ -54,7 +54,7 @@ export function updateAnimals(run,animals,dt,blockers,spawn){
     run.guard=1.35;
     run.result="bumped";
     run.resultName=spec.name;
-    if(run.hearts===0){
+    if(run.hearts<=0){
       run.x=spawn.x;run.z=spawn.z;run.heading=Math.PI;
       run.walking=false;run.hearts=HEARTS;run.result="retreated";
       for(const other of animals){other.x=other.homeX;other.z=other.homeZ;other.alert=false;}

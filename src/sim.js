@@ -7,12 +7,13 @@ export const SPEED=4.2;
 export const HERO_RADIUS=.32;
 export const MINE_REACH=1.82;
 export const SWING_TIME=.28;
+export const HEART_DROP_DELAY=.45;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export function startRun(plan=makePlan(),rules=undefined){
   return {x:plan.spawn.x,z:plan.spawn.z,heading:Math.PI,walking:false,
-    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:"",effect:null,lensFound:false,lanternLit:false};
+    rules:adventureRules(rules),tool:"pickaxe",hearts:HEARTS,guard:0,animals:new Map(),heartDrops:new Map(),healed:0,silver:0,oreLeft:new Map(),swing:0,result:"start",resultName:"",effect:null,lensFound:false,lanternLit:false};
 }
 export function remainingAt(run,node){return run.oreLeft.get(node.id)??node.amount;}
 export function nearestOre(run,ores){
@@ -32,6 +33,7 @@ function moveLeg(run,axis,amount,plan,blockers){
 export function step(run,input,dt,plan,blockers,ores,animals=[]){
   const {x=0,z=0,use=false}=input;
   run.effect=null;
+  run.healed=0;
   const len=Math.hypot(x,z),beforeX=run.x,beforeZ=run.z;
   if(len>0){
     const scale=SPEED*dt/Math.max(1,len);
@@ -50,7 +52,9 @@ export function step(run,input,dt,plan,blockers,ores,animals=[]){
       run.guard=Math.max(run.guard,.36);
       animal.hp--;animal.flash=.26;
       run.result=animal.hp?"shooHit":"shooed";run.effect=run.result;
-      run.resultName=ANIMALS[animal.kind].name;
+      const spec=ANIMALS[animal.kind];
+      run.resultName=spec.name;
+      if(!animal.hp)run.heartDrops.set(animal.id,{x:animal.x,z:animal.z,value:spec.heart,delay:HEART_DROP_DELAY});
     }
   }else if(use&&run.swing===0){
     const node=nearestOre(run,ores);
@@ -68,5 +72,14 @@ export function step(run,input,dt,plan,blockers,ores,animals=[]){
     }
   }
   updateAnimals(run,animals,dt,blockers,plan.spawn);
+  for(const [id,drop] of run.heartDrops){
+    drop.delay=Math.max(0,drop.delay-dt);
+    if(drop.delay>0||run.hearts>=HEARTS||distance(run,drop)>.77)continue;
+    const gained=Math.min(drop.value,HEARTS-run.hearts);
+    run.hearts+=gained;
+    run.healed+=gained;
+    run.heartDrops.delete(id);
+    run.result="healed";
+  }
   return run;
 }

@@ -73,6 +73,7 @@ export function createSound(button){
       rustle(t,.05,1850,.12);
       tone(1230,910,t,.105,.16,"triangle");tone(1860,1650,t+.016,.14,.08);
     }
+    if(kind==="heart"){tone(520,720,t,.095,.12);tone(880,980,t+.07,.15,.09);}
     if(kind==="lens"){tone(720,980,t,.09,.14);tone(1180,1180,t+.08,.14,.09);}
     if(kind==="lit"){
       rustle(t,.05,1040,.13);

@@ -8,6 +8,19 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 11: Floating hearts
+
+Shooing a critter still ends in a cartoon puff. After the puff, a pickup bobs where the critter was. A chicken or goose leaves half a heart; a pig, bear, or raccoon leaves a full one.
+
+| Follow the change | What owns it |
+| --- | --- |
+| Set a critter's reward | `src/animals.js`: the `heart` field is separate from the animal's hit points. |
+| Land the last shoo hit | `src/sim.js`: the transition to zero animal HP makes one pickup, keyed by that animal's ID. The pickup waits briefly for the puff, then stays in the run even if its section unloads. |
+| Walk over a heart | `step()` checks proximity, leaves it alone at full health, and heals up to three hearts before deleting it. A bump still costs one heart; half a heart can be lost to a bump and sends the hero to the Trailhead. Replay starts with an empty pickup map. |
+| See and hear the result | `src/view.js` draws full and half sprites with reusable art and a bobbing motion. `src/main.js` fills each HUD icon and reports the exact health to assistive technology. A separate one-tick healing event triggers a short chime without replacing shoo or mine sounds. |
+
+**Try this:** Start a hunt with one Angry Chicken. Let it bump you once, then shoo it and walk onto the pickup. The HUD should show two full hearts and one half. Replay restores three hearts and clears the old pickup.
+
 ## Checkpoint 10: Dense critter mixes and faster mining
 
 In **Your rules**, set each animal count from 0 to 10 and select 1, 3, 5, or 10 silver per swing. Defaults are unchanged. The two controls travel through the same workshop draft but change different parts of a new run:

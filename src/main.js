@@ -13,6 +13,7 @@ const feedback=document.querySelector("#feedback"),score=document.querySelector(
 const district=document.querySelector("#district"),telemetry=document.querySelector("#world-info");
 const replay=document.querySelector("#replay"),reroll=document.querySelector("#regenerate");
 const mine=document.querySelector("#mine"), hearts=document.querySelector("#hearts");
+const heartIcons=[...hearts.children];
 const animalInfo=document.querySelector("#animal-info");
 const hotbar=[...document.querySelectorAll("[data-tool]")];
 const creator=document.querySelector("#creator"), editor=document.querySelector("#creator-form");
@@ -55,7 +56,10 @@ function paint(near){
   lensStatus.hidden=!mission;
   if(mission)setText(lensStatus,run.lensFound?"Lens: found":"Lens: missing");
   postcard.hidden=!mission||run.z<7||run.lanternLit;
-  setText(hearts,"♥".repeat(run.hearts)+"♡".repeat(HEARTS-run.hearts));
+  heartIcons.forEach((icon,i)=>{
+    const fill=run.hearts>=i+1?"full":run.hearts>i?"half":"empty";
+    if(icon.dataset.fill!==fill)icon.dataset.fill=fill;
+  });
   const heartLabel=run.hearts+" of "+HEARTS+" hearts";
   if(hearts.getAttribute("aria-label")!==heartLabel)hearts.setAttribute("aria-label",heartLabel);
   const animal=nearbyAnimal(run,animals,6),name=animal && ANIMALS[animal.kind].name;
@@ -63,7 +67,8 @@ function paint(near){
   const combat={
     swordMiss:"Get closer to an animal to shoo it.",
     shooHit:run.resultName+" is getting spooked!",
-    shooed:run.resultName+" ran away!",
+    shooed:run.resultName+" ran away! Walk over the heart to heal.",
+    healed:"Heart collected!",
     bumped:run.resultName+" bumped you! Get some space.",
     retreated:"Back at the Trailhead with all your silver."
   };
@@ -222,8 +227,9 @@ function frame(now){
     }
     step(run,{...state,use:action&&!story},STEP,plan,blockers,ores,animals);
     if(run.effect)sounds.play(run.effect);
+    if(run.healed)sounds.play("heart");
     if(run.silver>beforeSilver)wardrobe.earn(run.silver-beforeSilver);
-    if(action&&run.result!=="start"||run.hearts!==before)notice=1.6;
+    if(action&&run.result!=="start"||run.hearts!==before||run.healed)notice=1.6;
     if(run.result==="retreated"&&run.guard>beforeGuard){
       feet.reset();view.recenter();
       syncSections();
