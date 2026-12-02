@@ -36,7 +36,7 @@ The test of this idea is whether kids notice they can change how the game works.
 | Choice | First playable | Later expansion |
 | --- | --- | --- |
 | Hero | Starter looks and six cosmetic unlocks, with a live preview | Hair, skin tones, accessories, and Surprise Me |
-| World | Four seeded Woodland route families with preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
+| World | Woodland, Snowy Mountain, and Beach, each with four seeded routes, preview and reroll in The Silver Hunt | Swamp and other biomes with distinct terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
 | Enemies | Five cartoon critters with 0–10 of each per level | Add readable strength presets and unlocks |
 | Objective | Light the beacon (story), or gather 10 silver (classic) | Choose Gather Resources, Clear the Area, or Endless Survival; show only choices supported by the world and loadout |

@@ -1,3 +1,4 @@
+import {terrainProfile,terrainTheme} from "./terrain.js";
 import {critterCounts,CRITTER_KINDS,CRITTER_MAX,silverYield} from "./rules.js";
 export const WORLD_BOUNDS=Object.freeze({minX:-28,maxX:28,minZ:-21,maxZ:21});
 export const SECTION_SIZE=14;
@@ -33,10 +34,17 @@ export function nextMapSeed(previous,candidate){
   // A reroll always changes the route family, no matter how unlucky the draw.
   return layoutIndex(seed)===layoutIndex(previous)?(seed+1)>>>0:seed;
 }
-export function makePlan(seed=DEFAULT_SEED,critters=undefined,silverPerSwing=1){
-  const rng=random(seed,111),layout=LAYOUTS[layoutIndex(seed)];
+export function makePlan(seed=DEFAULT_SEED,critters=undefined,silverPerSwing=1,terrain="woodland"){
+  terrain=terrainTheme(terrain);
+  const profile=terrainProfile(terrain),index=layoutIndex(seed),rng=random(seed,111);
+  let layout=LAYOUTS[index];
+  if(profile.routes){
+    const [name,anchors,bends]=profile.routes[index];
+    layout={name,anchors,bends,ground:profile.ground,leaf:profile.leaf,patch:profile.patch,skip:profile.skip};
+  }
+  const bounds=profile.maxX?{...WORLD_BOUNDS,maxX:profile.maxX}:WORLD_BOUNDS;
   const anchors=layout.anchors.map(x=>x+Math.round((rng()-.5)*4));
-  const plan={seed:seed>>>0,bounds:WORLD_BOUNDS,layout,anchors,critters:critterCounts(critters),goal:MINING_GOAL};
+  const plan={seed:seed>>>0,bounds,terrain,layout,anchors,critters:critterCounts(critters),goal:MINING_GOAL};
   plan.spawn={x:trailX(plan,0,18.6),z:18.6};
   plan.routes=LABELS.map((_,i)=>Array.from({length:33},(_,j)=>{
     const z=sectionTop(i)-j*SECTION_SIZE/32;
@@ -44,12 +52,13 @@ export function makePlan(seed=DEFAULT_SEED,critters=undefined,silverPerSwing=1){
   }));
   plan.glades=LABELS.map((_,i)=>{
     const z=sectionTop(i)-(3.1+rng()*7.7),side=rng()<.5?-1:1;
-    return {x:trailX(plan,i,z)+side*(2.5+rng()*2.2),z,rx:3.1+rng()*2.1,rz:2.1+rng()*1.6};
+    const x=trailX(plan,i,z)+side*(2.5+rng()*2.2);
+    return {x:terrain==="beach"?Math.min(x,bounds.maxX-4.2):x,z,rx:3.1+rng()*2.1,rz:2.1+rng()*1.6};
   });
   // Reserve locations, including for disabled critters, before placing trees or ore.
   plan.homes=LABELS.map((_,i)=>Object.entries(CRITTER_HOMES).flatMap(([kind,slots])=>
     slots.flatMap(([section,z,offset],slot)=>section===i?
-      [{id:i+':'+kind+':'+slot,kind,z,x:clamp(trailX(plan,i,z)+offset,-26,26),slot}]:[])));
+      [{id:i+':'+kind+':'+slot,kind,z,x:clamp(trailX(plan,i,z)+offset,bounds.minX+2,bounds.maxX-2),slot}]:[])));
   plan.ores=[[],...[1,2].map(i=>{
     // A rich ridge boulder makes the higher settings meaningful without changing the map.
     const amount=i===2?Math.max(i+1,silverYield(silverPerSwing)):i+1;
@@ -62,7 +71,8 @@ function sectionTop(i){return WORLD_BOUNDS.maxZ-i*SECTION_SIZE;}
 export function sectionAt(z){
   return clamp(Math.floor((WORLD_BOUNDS.maxZ-z)/SECTION_SIZE),0,SECTION_COUNT-1);
 }
-export function districtAt(z){return LABELS[sectionAt(z)];}
+export function districtAt(z,terrain){return terrainProfile(terrain).districts[sectionAt(z)];}
+const insideLand=(plan,x,margin)=>x>=plan.bounds.minX+margin&&x<=plan.bounds.maxX-margin;
 export function trailX(plan,i,z){
   const t=clamp((sectionTop(i)-z)/SECTION_SIZE,0,1);
   // Both the smooth step and the bend reach a flat tangent at the seam.
@@ -102,7 +112,7 @@ function groveAt(plan,i,ore,other,angle){
   for(const radius of [3.2,4.1,5]){
     for(let j=0;j<16;j++){
       const a=2*Math.PI*j/16+angle,x=ore.x+Math.cos(a)*radius,z=ore.z+Math.sin(a)*radius;
-      if(Math.abs(x)>26.8||z<bottom+.9||z>top-.9||nearTrail(plan,x,z,2.1))continue;
+      if(!insideLand(plan,x,1.2)||z<bottom+.9||z>top-.9||nearTrail(plan,x,z,2.1))continue;
       if(plan.glades.some(g=>insideGlade(g,x,z,1)))continue;
       if(trails.some(t=>distanceToSegment(x,z,...t)<1.55))continue;
       if([other,...homes,...trees].some(o=>Math.hypot(x-o.x,z-o.z)<2.4))continue;
@@ -126,7 +136,7 @@ function oreSite(plan,i,j,amount,hidden,visible){
     for(const direction of [side,-side]){
       for(const offset of offsets){
         const x=center+direction*offset;
-        if(Math.abs(x)>25.5||nearTrail(plan,x,z,hidden?5.2:1.55))continue;
+        if(!insideLand(plan,x,2.5)||nearTrail(plan,x,z,hidden?5.2:1.55))continue;
         if(hidden&&plan.glades.some(g=>insideGlade(g,x,z,.75)))continue;
         if(plan.homes.flat().some(o=>Math.hypot(o.x-x,o.z-z)<1.65))continue;
         const ore={id:i+":"+j,x,z,amount,radius,hidden,approachX:x-direction*1.5};
@@ -138,7 +148,7 @@ function oreSite(plan,i,j,amount,hidden,visible){
       }
     }
   }
-  throw new Error("No valid silver site in Woodland section "+i);
+  throw new Error("No valid silver site in section "+i);
 }
 // Bonus homes fit into the landscape after trees and ore are placed. Lay out
 // every bonus slot in a fixed order, then apply counts, so other homes never move.
@@ -156,7 +166,7 @@ function bonusHomes(plan,i,trees){
   }
   const ore=plan.ores[i],reserved=[...plan.homes.flat(),LANTERN_NEST];
   const open=candidates.filter(({x,z})=>
-    !nearTrail(plan,x,z,3.35)&&
+    insideLand(plan,x,1.7)&&!nearTrail(plan,x,z,3.35)&&
     reserved.every(home=>Math.hypot(x-home.x,z-home.z)>=2.25)&&
     trees.every(tree=>Math.hypot(x-tree.x,z-tree.z)>tree.radius+.58)&&
     ore.every(o=>Math.hypot(x-o.x,z-o.z)>o.radius+.8&&
@@ -166,14 +176,14 @@ function bonusHomes(plan,i,trees){
     for(let slot=CRITTER_HOMES[kind].length;slot<CRITTER_MAX;slot++){
       if(1+(slot+kindIndex)%2!==i)continue;
       const site=open[homes.length];
-      if(!site)throw new Error("No valid bonus critter home in Woodland section "+i);
+      if(!site)throw new Error("No valid bonus critter home in section "+i);
       homes.push({...site,id:i+':'+kind+':'+slot,kind,slot});
     }
   }
   return homes;
 }
 export function generateSection(plan,i){
-  if(!Number.isInteger(i)||i<0||i>=SECTION_COUNT)throw new RangeError("Invalid Woodland section");
+  if(!Number.isInteger(i)||i<0||i>=SECTION_COUNT)throw new RangeError("Invalid terrain section");
   const rng=random(plan.seed,i),top=sectionTop(i),bottom=top-SECTION_SIZE;
   const path=plan.routes[i],ores=plan.ores[i],homes=plan.homes[i],glade=plan.glades[i];
   const keepClear=[...plan.ores.flat(),...plan.homes.flat()];
@@ -187,7 +197,7 @@ export function generateSection(plan,i){
     for(let col=0;col<14;col++){
       const x=-26+col*4+(rng()-.5)*2.8,z=top-1.7-row*3.5+(rng()-.5)*1.75;
       const scale=.69+.72*rng(),omit=rng()<plan.layout.skip;
-      if(omit||!canPlant(x,z)||grove.some(t=>Math.hypot(t.x-x,t.z-z)<1.9))continue;
+      if(omit||(plan.terrain==="beach"&&!insideLand(plan,x,1.08))||!canPlant(x,z)||grove.some(t=>Math.hypot(t.x-x,t.z-z)<1.9))continue;
       trees.push({x,z,scale,radius:.63*scale});
     }
   }

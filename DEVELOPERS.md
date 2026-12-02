@@ -8,6 +8,19 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 12: Choose your terrain
+
+In **The Silver Hunt → Your world**, pick Woodland, Snowy Mountain, or Beach. Each has four seeded route families. The lantern keeps its fixed Woodland map because its props and clues are placed against that layout.
+
+| From the workshop to the game | What to follow |
+| --- | --- |
+| Change the dropdown | `src/main.js` keeps a classic draft terrain. `paintMap()` draws the matching routes and colors from the world plan. Switching to the lantern shows Woodland without erasing your classic choice. |
+| Start or reroll | `src/terrain.js` defines names, routes, materials, and the Beach's land edge. `makePlan()` in `src/world.js` keeps the same seed-based generation, with a route family from the chosen terrain. The ore, spawn, path, and blockers must all fit those bounds. |
+| Walk through the scene | `src/view.js` draws snow-capped pines and rock formations or palms and wave lines. The wave animation is decorative: `src/sim.js` clamps the player to the beach side of the coastline. No swimming, ice physics, or slopes were added. |
+| Edit, resume or replay | `begin()` stores the applied terrain in the current plan. Replaying reuses that plan's terrain and seed; resuming doesn't apply the workshop draft. |
+
+**Try this:** Start on Snowy Mountain, open **Edit adventure**, and select Beach. Resume first to see the same snowy route. Then go back and start a new run to see the shoreline. Look in `tests/terrain.test.js` for the reachability checks: a different map should still let you walk to every deposit.
+
 ## Checkpoint 11: Floating hearts
 
 Shooing a critter still ends in a cartoon puff. After the puff, a pickup bobs where the critter was. A chicken or goose leaves half a heart; a pig, bear, or raccoon leaves a full one.

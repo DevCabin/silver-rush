@@ -1,14 +1,14 @@
 # Silver Rush
-## Checkpoint 11: Floating hearts
+## Checkpoint 12: Choose your terrain
 
-A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woodland builds nearby sections as you walk. Play a short story mission or the original ten-silver hunt. This is a browser prototype, not a native desktop installer.
+A small 3D browser prototype for a family adventure maker. The world builds nearby sections as you walk. The Silver Hunt can take place in Woodland, Snowy Mountain, or Beach. Play a short story mission or the original ten-silver hunt. This is a browser prototype, not a native desktop installer.
 
 ### Play without installing anything
 
 Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL 2-capable browser.
 
-1. In **Build your adventure**, choose **Light the Lost Lantern** with a signpost or tracks, or choose **The Silver Hunt** for the rerollable original. Pick a hero, 1, 3, 5, or 10 silver per swing, and 0–10 of each critter. All zeros make a peaceful hunt. At 5 or 10, the trail-side Silver Ridge boulder holds a full swing; smaller boulders still pay only what they contain.
-2. Choose **Play adventure** to start at the Trailhead.
+1. In **Build your adventure**, choose **Light the Lost Lantern** with a signpost or tracks, or choose **The Silver Hunt** for the rerollable original. Pick a hero, 1, 3, 5, or 10 silver per swing, and 0–10 of each critter. All zeros make a peaceful hunt. At 5 or 10, the trail-side boulder in the final district holds a full swing; smaller boulders still pay only what they contain.
+2. In **The Silver Hunt**, choose a **Terrain** under **Your world**. Reroll changes the route within that terrain. The lantern story stays in its original Woodland. Choose **Play adventure** to begin.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 
 4. Locked looks appear in their dropdowns with their prices. Open **Wardrobe upgrades** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal.
@@ -21,7 +21,7 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 - **Critters:** Angry Chicken and Silly Goose take one swing to shoo, Grumpy Pig and Sneaky Raccoon take two, and Hungry Bear takes three. None spawn at the Trailhead. If you lose your last heart, you return to the Trailhead with your silver.
 - **Heal:** Shooed chickens and geese leave a floating half heart. Pigs, bears, and raccoons leave a full heart. Walk over the pickup to heal. At full health, hearts stay put for later.
 - **Finish the lantern mission:** find the lens in Midwood, gather 4 silver, and use the beacon at the end of Silver Ridge. **Remix adventure** brings you back to the workshop.
-- **Finish the classic hunt:** gather 10 silver. Each mining district has one boulder near the trail and another hidden in a grove. A mined boulder stays mined when you leave and return.
+- **Finish the classic hunt:** gather 10 silver. Each mining district has one boulder near the trail and another hidden off the trail. A mined boulder stays mined when you leave and return.
 - **Sound effects:** steps, mining, and shooing make short sounds. Use the Sound button in the play header to mute them. There’s no music.
 
 ### Open the project as a developer

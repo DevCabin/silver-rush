@@ -1,8 +1,9 @@
+import {terrainProfile,terrainTheme} from "./terrain.js";
 import "./style.css";
 import {createInput} from "./input.js";
 import {createSound,footsteps} from "./sound.js";
 import {createWardrobeUI} from "./wardrobe-ui.js";
-import {createStreamer,districtAt,makePlan,generateSection,SECTION_COUNT,DEFAULT_SEED,nextMapSeed} from "./world.js";
+import {createStreamer,districtAt,makePlan,generateSection,SECTION_COUNT,DEFAULT_SEED,WORLD_BOUNDS,nextMapSeed} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
 import {adventureRules,CRITTER_KINDS} from "./rules.js";
@@ -20,10 +21,11 @@ const creator=document.querySelector("#creator"), editor=document.querySelector(
 const applied=document.querySelector("#applied"), critterCount=document.querySelector("#critter-count"), preview=document.querySelector("#hero-preview");
 const game=document.querySelector("#game"), start=document.querySelector("#start");
 const resume=document.querySelector("#resume"), error=document.querySelector("#error");
+const terrainInput=document.querySelector("#terrain-choice"),terrainNote=document.querySelector("#terrain-note");
 const choiceInput=document.querySelector("#mission-choice"),clueInput=document.querySelector("#mission-clue");
 const complete=document.querySelector("#mission-complete"),postcard=document.querySelector("#mission-postcard");
 const title=document.querySelector("#play-title"),goalText=document.querySelector("#active-goal"),lensStatus=document.querySelector("#lens-status");
-let draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission;
+let classicTerrain="woodland",draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission;
 let storyNotice="";
 
 const input=createInput();
@@ -51,7 +53,7 @@ function syncSections(){
 }
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
 function paint(near){
-  setText(district,"Woodland · "+districtAt(run.z));
+  setText(district,terrainProfile(plan.terrain).name+" · "+districtAt(run.z,plan.terrain));
   setText(score,mission?"Repair silver: "+Math.min(run.silver,REPAIR_SILVER)+" / "+REPAIR_SILVER:"Silver: "+run.silver+" / "+plan.goal);
   lensStatus.hidden=!mission;
   if(mission)setText(lensStatus,run.lensFound?"Lens: found":"Lens: missing");
@@ -76,7 +78,7 @@ function paint(near){
   const hint=run.tool==="sword"?
     (animal && Math.hypot(run.x-animal.x,run.z-animal.z)<=SWORD_REACH?"Press E or Shoo to swing your toy sword.":"Toy sword equipped. Press 1 for the pickaxe."):
     near&&remainingAt(run,near)>0?"Press E or Mine to gather silver.":
-    near?messages.empty:"Follow the trail, then search the woods for hidden silver.";
+    near?messages.empty:"Follow the trail, then search off the trail for hidden silver.";
   if(mission){
     const storyHint=target==="lens"?"Press E or Pick up lens to take the missing lens.":
       target==="beacon"?(run.lensFound&&run.silver>=REPAIR_SILVER?"Press E or Light beacon to restore it.":"Press E or Check beacon to see what it needs."):
@@ -117,12 +119,13 @@ function showSetup(){
   document.querySelector("#setup-title").focus({preventScroll:true});window.scrollTo(0,0);
 }
 function draftChoice(){return adventureChoice(choiceInput.value,clueInput.value);}
-function begin(seed,rules=draftRules(),chosen=draftChoice()){
-  const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters,rules.silverPerSwing);
+const selectedTerrain=chosen=>chosen.id==="lantern"?"woodland":classicTerrain;
+function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerrain(chosen)){
+  const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters,rules.silverPerSwing,terrain);
   if(!view){
     // The canvas needs a measured host, but setup should stay usable without WebGL.
     game.hidden=false;
-    try{view=createView(document.querySelector("#view"),next);}
+    try{view=createView(document.querySelector("#view"));}
     catch(err){
       game.hidden=true;error.hidden=false;
       error.textContent="The 3D view couldn’t start. Try a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
@@ -136,7 +139,7 @@ function begin(seed,rules=draftRules(),chosen=draftChoice()){
   complete.hidden=true;storyNotice="";notice=0;active=[];
   setText(title,mission?LANTERN_TITLE:CLASSIC_TITLE);
   setText(goalText,mission?"Restore the beacon":"Gather 10 silver");
-  view.reset(plan.layout,mission,plan.critters.goose>0);
+  view.reset(plan,mission,plan.critters.goose>0);
   syncSections();paint(null);paintApplied();
   if(!playing)showGame();
   else{input.setEnabled(true);clearTime();}
@@ -149,13 +152,24 @@ function draftRules(){
 }
 function paintMap(){
   // Use the same lightweight plan as play; stashes are intentionally not shown.
-  const lantern=draftChoice().id==="lantern";
-  const map=makePlan(lantern?LANTERN_SEED:draftSeed),{minX,maxX,minZ,maxZ}=map.bounds;
+  const choice=draftChoice(),lantern=choice.id==="lantern",terrain=selectedTerrain(choice);
+  const profile=terrainProfile(terrain);
+  const map=makePlan(lantern?LANTERN_SEED:draftSeed,undefined,1,terrain);
+  const {minX,maxX,minZ,maxZ}=WORLD_BOUNDS;
+  terrainInput.value=terrain;
+  terrainInput.disabled=lantern;
+  setText(terrainNote,lantern?"Choose The Silver Hunt to change terrain.":"Each terrain has its own routes. Reroll for a different map.");
   const sx=176/(maxX-minX),sy=93/(maxZ-minZ);
   const x=n=>12+sx*(n-minX),y=n=>6+sy*(n-minZ);
   const points=map.routes.flat().map(([wx,wz])=>[x(wx),y(wz)].join(" "));
   document.querySelector("#preview-trail").setAttribute("d","M"+points.join(" L"));
   const swatch=color=>"#"+color.toString(16).padStart(6,"0");
+  document.querySelector(".map-preview").setAttribute("aria-label",profile.name+" trail preview");
+  const water=document.querySelector("#preview-water");
+  const shore=terrain==="beach"?x(map.bounds.maxX):200;
+  water.setAttribute("x",shore);
+  water.setAttribute("width",200-shore);
+  document.querySelector("#preview-trail").setAttribute("stroke",terrain==="woodland"?"#ffe28d":swatch(profile.trail));
   document.querySelector("#preview-ground").setAttribute("fill",swatch(map.layout.ground));
   document.querySelectorAll(".preview-glade").forEach((ellipse,i)=>{
     const glade=map.glades[i];
@@ -171,7 +185,7 @@ function paintMap(){
   document.querySelector("#mission-map-note").hidden=!lantern;
   setText(document.querySelector("#mission-brief"),lantern?
     "The ridge beacon has gone dark. Find its missing lens and mine four silver to get it shining again.":
-    "Explore the Woodland and gather ten silver. There’s a hidden boulder in each mining district.");
+    "Explore "+profile.name+" and gather ten silver. There’s a hidden boulder in each mining district.");
   setText(document.querySelector("#setup-goal"),lantern?"Find the lens, mine 4 silver, and light the beacon.":"Gather 10 silver.");
 
 }
@@ -187,7 +201,8 @@ editor.addEventListener("submit",event=>{
 });
 paintMap();
 choiceInput.addEventListener("change",paintMap);
-replay.addEventListener("click",()=>{begin(plan.seed,run.rules,choice);title.focus({preventScroll:true});});
+terrainInput.addEventListener("change",()=>{classicTerrain=terrainTheme(terrainInput.value);paintMap();});
+replay.addEventListener("click",()=>{begin(plan.seed,run.rules,choice,plan.terrain);title.focus({preventScroll:true});});
 document.querySelector("#remix").addEventListener("click",()=>{
   choiceInput.value=choice.id;clueInput.value=choice.clue;paintMap();showSetup();clueInput.focus();
 });

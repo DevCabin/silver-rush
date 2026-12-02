@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173637">
-  <meta name="description" content="Silver Rush: Build a Woodland adventure together, then head out on the Silver Hunt.">
+  <meta name="description" content="Silver Rush: Build a 3D adventure together, then head out on the Silver Hunt.">
   <title>Silver Rush · Adventure Workshop</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
@@ -64,12 +64,19 @@
       </fieldset>
       <fieldset class="setup-card world-card">
         <legend>2. Your world</legend>
+        <div class="creator-field terrain-field"><label for="terrain-choice">Terrain</label>
+          <select id="terrain-choice" name="terrain" aria-describedby="terrain-note">
+            <option value="woodland">Woodland</option><option value="mountain">Snowy Mountain</option><option value="beach">Beach</option>
+          </select>
+          <small id="terrain-note">Choose The Silver Hunt to change terrain.</small>
+        </div>
         <svg class="map-preview" viewBox="0 0 200 105" role="img" aria-label="Woodland trail preview, from the Trailhead at the bottom to Silver Ridge at the top">
           <rect id="preview-ground" width="200" height="105" fill="#558064"/>
           <rect width="200" height="35" fill="#163735" opacity=".13"/>
           <rect y="70" width="200" height="35" fill="#163735" opacity=".22"/>
           <ellipse class="preview-glade"/><ellipse class="preview-glade"/><ellipse class="preview-glade"/>
           <path d="M0 35h200M0 70h200" stroke="#96b68b" stroke-dasharray="3 5" opacity=".5"/>
+          <rect id="preview-water" y="0" height="105" fill="#429ead" width="0"/>
           <path id="preview-trail" stroke="#ffe28d" stroke-width="4" stroke-linecap="round" fill="none"/>
           <circle id="preview-spawn" r="4" fill="#fff7dc"/>
         </svg>
@@ -82,7 +89,7 @@
       <fieldset class="setup-card rules-card">
         <legend>3. Your rules</legend>
         <p class="goal-line"><strong>Goal:</strong> <span id="setup-goal">Find the lens, mine 4 silver, and light the beacon.</span></p>
-        <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option><option value="5">Up to 5 silver</option><option value="10">Up to 10 silver</option></select><small>Earn up to this amount from one boulder. At 5 or 10, the trail-side Silver Ridge boulder holds a full swing.</small></div>
+        <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option><option value="5">Up to 5 silver</option><option value="10">Up to 10 silver</option></select><small>Earn up to this amount from one boulder. At 5 or 10, the trail-side boulder in the final district holds a full swing.</small></div>
         <div class="critter-picker" role="group" aria-labelledby="critter-label">
           <strong id="critter-label">Critters per level</strong>
           <div class="critter-grid">
@@ -110,7 +117,7 @@
       <h2 id="play-title" tabindex="-1">The Silver Hunt</h2>
       <div class="actions"><button type="button" id="sound" class="reset" aria-label="Sound effects" aria-pressed="true">Sound: On</button><button type="button" id="replay" class="reset">Replay</button><button type="button" id="edit" class="reset">Edit adventure</button></div>
     </header>
-    <section class="stage" aria-label="Woodland trail">
+    <section class="stage" aria-label="Adventure trail">
       <div id="view" class="view"></div>
       <div class="hud">
         <div class="eyebrow" id="district">Woodland · Trailhead</div>

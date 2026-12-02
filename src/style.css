@@ -74,6 +74,8 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 #hero-preview{width:96px;height:96px;grid-column:1/-1;justify-self:center}
 .creator select,.critter-grid input{min-height:44px}
 .creator :is(select,input):focus-visible{outline:3px solid #ffdf82;outline-offset:2px}
+.terrain-field{margin:0 0 10px}
+.terrain-field small{color:#c9d9cb}
 .map-preview{display:block;width:min(100%,260px);height:94px;margin:0 auto 7px}
 .map-actions,.launch-bar,.play-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .map-actions{font-size:.82rem;color:#ebf1df}

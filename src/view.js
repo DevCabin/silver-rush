@@ -1,3 +1,5 @@
+import {terrainProfile} from "./terrain.js";
+import {WORLD_BOUNDS} from "./world.js";
 import * as T from "three";
 import {makeLanternView} from "./mission-view.js";
 import {framing,follow} from "./camera.js";
@@ -18,6 +20,10 @@ const chip=new T.IcosahedronGeometry(1,0);
 const block=new T.BoxGeometry(1,1,1);
 const rockShape=new T.DodecahedronGeometry(1,0);
 const gladeShape=new T.CircleGeometry(1,40);
+const cone=new T.ConeGeometry(1,1,7);
+const frost=pigment(0xe8f4ff), shale=pigment(0x899caf);
+const foamLine=new T.MeshBasicMaterial({color:0xb8f0e7,side:T.DoubleSide});
+const wetSand=new T.MeshBasicMaterial({color:0xddb077,side:T.DoubleSide});
 
 function mesh(parent,geo,material,x,y,z,sx=1,sy=sx,sz=sx){
   const m=new T.Mesh(geo,material);
@@ -33,6 +39,7 @@ function slab(scene,width,depth,radius,top,thickness,material){
   const g=new T.ExtrudeGeometry(p,{depth:thickness,bevelEnabled:true,bevelThickness:.09,bevelSize:.08,bevelSegments:2,curveSegments:6});
   const m=mesh(scene,g,material,0,top-thickness,0);
   m.rotation.x=-Math.PI/2; m.castShadow=false;
+  return m;
 }
 function makeTrail(scene,world,trailMaterial){
   const vertices=[],indices=[];
@@ -50,24 +57,47 @@ function makeTrail(scene,world,trailMaterial){
   geo.setIndex(indices);geo.computeVertexNormals();
   const trail=mesh(scene,geo,trailMaterial,0,0,0);trail.castShadow=false;trail.userData.ownedGeometry=true;
 }
-function makeForest(scene,trees,leaf){
+function makeForest(scene,trees,leaf,terrain){
   // One batch per geometry and pigment keeps a larger map inexpensive to draw.
-  const treeParts=[
+  const woodland=[
     { geo:trunk, pigments:[mat.bark], pos:[0,.68,0], size:[.23,1.35,.23] },
     { geo:ball, pigments:leaf, pos:[0,1.65,0], size:[.78,.74,.73] },
     { geo:ball, pigments:leaf, pos:[-.37,1.52,.13], size:[.53,.53,.52], shift:1 },
     { geo:ball, pigments:leaf, pos:[.34,1.52,.12], size:[.51,.51,.49], shift:1 },
     { geo:ball, pigments:[leaf[1]], pos:[.02,2.08,-.08], size:[.62,.54,.60] }
   ];
+  const pine=[
+    {geo:trunk,pigments:[mat.bark],pos:[0,.46,0],size:[.18,.91,.18]},
+    ...[0,1,2].flatMap(i=>{
+      const r=.91-.20*i,y=1.1+i*.59,h=1.08-i*.08;
+      return [
+        {geo:cone,pigments:leaf,pos:[0,y,0],size:[r,h,r]},
+        {geo:cone,pigments:[frost],pos:[0,y+.16,0],size:[r*.73,h*.68,r*.73]}
+      ];
+    })
+  ];
+  const palm=[
+    {geo:trunk,pigments:[mat.bark],pos:[-.05,.77,0],size:[.14,1.56,.14],rotation:[0,0,-.07]},
+    {geo:trunk,pigments:[mat.bark],pos:[.13,1.73,0],size:[.11,.69,.11],rotation:[0,0,-.35]},
+    ...Array.from({length:6},(_,i)=>{
+      const a=i*Math.PI/3;
+      return {geo:ball,pigments:leaf,pos:[.25+Math.cos(a)*.48,2.04+Math.sin(i)*.06,Math.sin(a)*.48],
+        size:[.73,.075,.195],rotation:[0,-a,-.22],shift:i};
+    }),
+    {geo:ball,pigments:[mat.bark],pos:[.27,1.97,.13],size:[.15,.12,.13]}
+  ];
+  const treeParts=terrain==="mountain"?pine:terrain==="beach"?palm:woodland;
   const transform=new T.Object3D();
   for(const part of treeParts){
     for(let i=0;i<part.pigments.length;i++){
       const patch=trees.filter((_,j)=>(j+(part.shift??0))%part.pigments.length===i);
+      if(!patch.length)continue;
       const batch=new T.InstancedMesh(part.geo,part.pigments[i],patch.length);
       batch.castShadow=true;batch.receiveShadow=true;
       patch.forEach((t,j)=>{
         transform.position.set(t.x+part.pos[0]*t.scale,part.pos[1]*t.scale,t.z+part.pos[2]*t.scale);
         transform.scale.set(...part.size.map(n=>n*t.scale));
+        transform.rotation.set(...(part.rotation??[0,0,0]),"YXZ");
         transform.updateMatrix();
         batch.setMatrixAt(j,transform.matrix);
       });
@@ -200,9 +230,16 @@ function animalModel(scene,kind){
   puff.visible=false;
   return {root,body,feet,baseZ,puff};
 }
-function dress(scene,world){
+function dress(scene,world,terrain){
   // Decorative flowers and stones don't create hidden blockers.
   world.flowers.forEach(([x,z],i)=>{
+    if(terrain!=="woodland"){
+      const snow=terrain==="mountain";
+      const fleck=mesh(scene,snow?chip:ball,snow?(i%3?frost:shale):mat.flower[(i+1)%3],x,.14,z,
+        snow?.22:.14,snow?.16:.055,snow?.20:.095);
+      fleck.rotation.y=i;fleck.castShadow=false;
+      return;
+    }
     for(let j=0;j<3;j++){
       const y=.14+j*.065,px=x+(j-1)*.17,pz=z+Math.sin(j)*.22;
       mesh(scene,trunk,mat.leaf[2],px,y/2,pz,.025,y,.025);
@@ -215,6 +252,13 @@ function dress(scene,world){
     const stone=mesh(scene,chip,mat.boulder,x,tall*.78,z,.29,tall,.22);
     stone.rotation.y=i;
   });
+  if(terrain==="mountain"){
+    for(const [i,t] of world.trees.entries())if(i%5===0){
+      const ridge=mesh(scene,rockShape,shale,t.x,.93,t.z,.72,1.19,.63);
+      ridge.rotation.z=.09;
+      mesh(scene,rockShape,frost,t.x-.09,1.64,t.z,.51,.60,.46).rotation.z=.09;
+    }
+  }
   for(const [x,z] of world.signs){
     const sign=new T.Group();sign.position.set(x,0,z);sign.rotation.y=-.11;scene.add(sign);
     mesh(sign,block,mat.bark,0,.40,0,.10,.76,.11);
@@ -237,7 +281,20 @@ function heartMaterial(half){
   const texture=new T.CanvasTexture(stamp);texture.colorSpace=T.SRGBColorSpace;
   return new T.SpriteMaterial({map:texture,depthWrite:false,toneMapped:false});
 }
-export function createView(host,world){
+// A strip just beyond the walkable slab. Foam moves, not the collision edge.
+function coastStrip(parent,edge,width,y,material,phase,extent=45){
+  const vertices=[],triangles=[];
+  for(let i=0;i<=72;i++){
+    const z=-extent+i*extent/36,offset=Math.sin(z*.46+phase)*.19+Math.sin(z*.94-phase)*.08;
+    vertices.push(edge+offset,y,z,edge+offset+width,y,z);
+    if(i<72){const j=i*2;triangles.push(j,j+1,j+2,j+1,j+3,j+2);}
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute("position",new T.Float32BufferAttribute(vertices,3));geo.setIndex(triangles);
+  const strip=mesh(parent,geo,material,0,0,0);strip.castShadow=false;
+  return strip;
+}
+export function createView(host){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=T.PCFShadowMap;
@@ -245,25 +302,36 @@ export function createView(host,world){
   host.append(renderer.domElement);
   renderer.domElement.setAttribute("aria-label","3D Woodland clearing");
   const scene=new T.Scene();scene.background=new T.Color(0x9ed2b0);
-  scene.add(new T.HemisphereLight(0xfff1cb,0x5d816c,2.08));
+  const ambient=new T.HemisphereLight(0xfff1cb,0x5d816c,2.08);scene.add(ambient);
   const sun=new T.DirectionalLight(0xffead4,2.05);sun.position.set(-6,12,5);
   sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
   Object.assign(sun.shadow.camera,{left:-13,right:13,top:12,bottom:-12,near:1,far:35});
   sun.shadow.bias=-.0003;sun.shadow.normalBias=.022;
   scene.add(sun,sun.target);
-  const width=world.bounds.maxX-world.bounds.minX+1.6;
-  const depth=world.bounds.maxZ-world.bounds.minZ+1.6;
-  slab(scene,width,depth,1.1,-.18,.77,mat.earth);
+  const width=WORLD_BOUNDS.maxX-WORLD_BOUNDS.minX+1.6;
+  const depth=WORLD_BOUNDS.maxZ-WORLD_BOUNDS.minZ+1.6;
+  const earth=mat.earth.clone(),land=new T.Group();scene.add(land);
+  slab(land,width,depth,1.1,-.18,.77,earth);
   const turf=mat.grass.clone(),trail=mat.trail.clone(),gladeColor=turf.clone();
   const leaf=mat.leaf.map(m=>m.clone());
-  slab(scene,width+.05,depth+.03,1.1,0,.24,turf);
+  slab(land,width+.05,depth+.03,1.1,0,.24,turf);
   const ground=mesh(scene,new T.PlaneGeometry(100,100),pigment(0x9ac6a9),0,-1.04,0);
   ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+  const surf=new T.Group();scene.add(surf);
+  coastStrip(surf,-1.7,2.18,.096,wetSand,.7,21.6);
+  const water=mesh(surf,new T.PlaneGeometry(72,96),new T.MeshBasicMaterial({color:0x3ab4bd}),
+    36.68,-.125,0);
+  water.rotation.x=-Math.PI/2;water.castShadow=false;
+  const waves=[
+    coastStrip(surf,.65,.28,.109,foamLine,1),
+    coastStrip(surf,1.45,.18,-.11,foamLine,2.6),
+    coastStrip(surf,3.35,.11,-.11,foamLine,3.8)
+  ];
   const hero=makeHero(scene),loaded=new Map();
   const heartArt={half:heartMaterial(true),full:heartMaterial(false)};
   const cam=new T.OrthographicCamera(-9,9,6,-6,.1,100);
   const focus={x:0,z:0};
-  let phase=0,armed=false,storyView=null;
+  let phase=0,armed=false,storyView=null,terrain="woodland";
   function resize(){
     const w=Math.max(1,host.clientWidth),h=Math.max(1,host.clientHeight),aspect=w/h;
     const {halfWidth,halfHeight}=framing(aspect);
@@ -276,7 +344,7 @@ export function createView(host,world){
     const {x,z,rx,rz}=section.glade;
     const clearing=mesh(group,gladeShape,gladeColor,x,.099,z,rx,rz,1);
     clearing.rotation.x=-Math.PI/2;clearing.castShadow=false;
-    makeTrail(group,section,trail);makeForest(group,section.trees,leaf);dress(group,section);
+    makeTrail(group,section,trail);makeForest(group,section.trees,leaf,terrain);dress(group,section,terrain);
     const ore=section.ores.map(node=>({node,...makeOre(group,node)}));
     const beasts=section.enemies.map(spec=>({id:spec.id,...animalModel(group,spec.kind)}));
     scene.add(group);loaded.set(section.i,{group,ore,beasts});
@@ -296,7 +364,21 @@ export function createView(host,world){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
     recenter(){armed=false;},
-    reset(layout,mission,hasGoose){
+    reset(plan,mission,hasGoose){
+      terrain=plan.terrain;
+      const profile=terrainProfile(terrain),{layout,bounds}=plan;
+      renderer.domElement.setAttribute("aria-label","3D "+profile.name+" terrain");
+      scene.background.setHex(profile.sky);
+      ambient.color.setHex(terrain==="mountain"?0xcfe5ff:0xfff1cb);
+      ambient.groundColor.setHex(terrain==="mountain"?0x6e84a2:0x5d816c);
+      sun.color.setHex(terrain==="mountain"?0xe5f3ff:0xffead4);
+      ground.material.color.setHex(profile.backdrop);
+      earth.color.setHex(profile.earth);
+      trail.color.setHex(profile.trail);
+      land.position.x=(bounds.maxX+bounds.minX)/2;
+      land.scale.x=(bounds.maxX-bounds.minX+1.6)/width;
+      surf.position.x=bounds.maxX;
+      surf.visible=terrain==="beach";
       storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):null;
       armed=false;for(const i of loaded.keys())removeSection(i);
       turf.color.setHex(layout.ground);gladeColor.color.setHex(layout.patch);
@@ -304,6 +386,7 @@ export function createView(host,world){
     },
     draw(run,dt,near){
     phase+=dt;
+    if(surf.visible)waves.forEach((wave,i)=>{wave.position.x=Math.sin(phase*1.3+i)*.22;});
     follow(focus,run,dt,!armed);armed=true;
     sun.target.position.set(focus.x,0,focus.z);
     sun.position.set(focus.x-6,12,focus.z+5);
