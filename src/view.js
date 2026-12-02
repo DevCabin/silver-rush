@@ -1,7 +1,7 @@
 import * as T from "three";
 import {framing,follow} from "./camera.js";
 import {remainingAt,SWING_TIME} from "./sim.js";
-import {OUTFITS} from "./rules.js";
+import {CATALOG,lookColors} from "./wardrobe.js";
 const TAU=Math.PI*2;
 const pigment=(color,extra={})=>new T.MeshStandardMaterial({color,roughness:.87,...extra});
 const mat={
@@ -71,22 +71,30 @@ function makeForest(scene,trees){
 }
 function makeHero(scene){
   const g=new T.Group();scene.add(g);
-  const coat=mat.coat.clone();
+  const coat=mat.coat.clone(),hatPigment=mat.hat.clone();
   mesh(g,ball,coat,0,.59,0,.32,.36,.25);
   mesh(g,ball,mat.hat,0,.74,-.22,.22,.21,.12);
   mesh(g,ball,mat.cream,0,.98,0,.252,.255,.235);
-  const hats=Object.fromEntries(["explorer","cap","beanie"].map(name=>{
+  const hats=Object.fromEntries(CATALOG.hat.map(({id:name})=>{
     const h=new T.Group();g.add(h);return [name,h];
   }));
-  mesh(hats.explorer,ball,mat.hat,0,1.16,0,.39,.06,.35);
-  mesh(hats.explorer,ball,mat.hat,0,1.23,-.015,.26,.16,.24);
-  const cap=pigment(0xe25864);
-  mesh(hats.cap,ball,cap,0,1.2,-.025,.275,.14,.23);
-  mesh(hats.cap,ball,cap,0,1.155,.21,.225,.038,.23);
-  const knit=pigment(0x875ccc);
-  mesh(hats.beanie,ball,knit,0,1.24,0,.263,.19,.246);
-  mesh(hats.beanie,ball,knit,0,1.15,0,.279,.057,.259);
+  mesh(hats.explorer,ball,hatPigment,0,1.16,0,.39,.06,.35);
+  mesh(hats.explorer,ball,hatPigment,0,1.23,-.015,.26,.16,.24);
+  mesh(hats.cap,ball,hatPigment,0,1.2,-.025,.275,.14,.23);
+  mesh(hats.cap,ball,hatPigment,0,1.155,.21,.225,.038,.23);
+  mesh(hats.beanie,ball,hatPigment,0,1.24,0,.263,.19,.246);
+  mesh(hats.beanie,ball,hatPigment,0,1.15,0,.279,.057,.259);
   mesh(hats.beanie,ball,mat.cream,0,1.43,0,.083);
+  mesh(hats.bucket,ball,hatPigment,0,1.215,0,.275,.145,.252);
+  mesh(hats.bucket,ball,hatPigment,0,1.135,0,.365,.068,.339);
+  mesh(hats.bucket,ball,mat.boots,0,1.182,0,.28,.037,.256);
+  const vest=new T.Group();g.add(vest);
+  const vestTrim=pigment(0xffe3a4);
+  mesh(vest,block,vestTrim,0,.59,.251,.034,.30,.025);
+  for(const x of [-.12,.12]){
+    mesh(vest,block,mat.boots,x,.525,.235,.12,.118,.051);
+    mesh(vest,block,vestTrim,x,.572,.266,.114,.028,.021);
+  }
   for(const x of [-.085,.085]) mesh(g,ball,mat.boots,x,1,.212,.026,.035,.019);
   const legs=[-.145,.145].map(x=>mesh(g,ball,mat.boots,x,.19,.05,.115,.165,.15));
   const arm=new T.Group();arm.position.set(.3,.77,.02);g.add(arm);
@@ -99,12 +107,17 @@ function makeHero(scene){
   mesh(sword,block,mat.hat,.034,.10,.17,.29,.075,.105);
   const blade=mesh(sword,ball,foam,.034,.31,.19,.089,.27,.045);
   blade.rotation.x=-.12;
-  mesh(g,ball,coat,-.31,.63,.07,.105,.18,.112);
+  const leftSleeve=mesh(g,ball,coat,-.31,.63,.07,.105,.18,.112);
+  const rightSleeve=mesh(arm,ball,coat,.035,-.052,0,.112,.105,.115);
   let last=null;
   function dressHero(rules){
     if(rules===last)return;
     last=rules;
-    coat.color.setHex(OUTFITS[rules.outfit]);
+    const colors=lookColors(rules);
+    coat.color.setHex(colors.outfit);hatPigment.color.setHex(colors.hat);
+    vest.visible=rules.outfitType==="vest";
+    leftSleeve.material=vest.visible?mat.cream:coat;
+    rightSleeve.visible=!vest.visible;
     for(const [name,part] of Object.entries(hats))part.visible=name===rules.hat;
   }
   return {g,legs,arm,dressHero,pick,sword};

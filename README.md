@@ -1,5 +1,5 @@
 # Silver Rush
-## Checkpoint 06: Adventure Workshop
+## Checkpoint 07: Silver Wardrobe
 
 A small 3D browser prototype for a family adventure maker. The 56 × 42-unit Woodland builds nearby sections as you walk. Follow the trail through Midwood to Silver Ridge and mine ten silver. It is not the full Silver Hunt or a native desktop installer.
 
@@ -10,6 +10,8 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 1. In **Build your adventure**, pick a hat and outfit, preview or reroll the Woodland trail, and set the mining rate and 0–3 of each critter. All zeros make a peaceful hunt.
 2. Choose **Play adventure** to start at the Trailhead.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
+
+4. Open the **Wardrobe** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal.
 
 ### In the hunt
 
@@ -33,7 +35,7 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` if PowerShell blocks the 
 | Command | What to expect |
 | --- | --- |
 | `npm test` | The rules tests run without WebGL or a browser. |
-| `npm run build` | Produces the ordinary website in `dist/` and a self-contained `Silver-Rush-06-Adventure-Workshop.html` in the project root. |
+| `npm run build` | Produces the ordinary website in `dist/` and a self-contained `Silver-Rush-07-Silver-Wardrobe.html` in the project root. |
 | `npm run preview` | Serves the built `dist/` site locally after a build. |
 
 ## Deploy the playtest to Vercel

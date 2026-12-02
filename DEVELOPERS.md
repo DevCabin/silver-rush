@@ -8,6 +8,17 @@ This is a living guide. Each checkpoint adds the reason for the change, a small 
 
 To reproduce a deployment locally, run `npm ci`, `npm run build`, then `npm run preview`. Open the preview, look for **Build your adventure**, and apply a new outfit and mining rule. If a build looks old, compare the deployment's Git commit and open the deployment's exact URL before changing code.
 
+## Checkpoint 07: Silver Wardrobe
+
+Mine a little silver, open **Edit adventure → Wardrobe** and unlock **Sunrise** for 3 silver. It is selected in the hero preview. Start a new hunt to wear it; resuming or replaying the paused hunt keeps that hunt’s original outfit.
+
+1. **One swing, two numbers.** In `src/main.js`, compare `run.silver` before and after `step()`. Only the positive difference goes into the Wardrobe balance. The same two silver from a small boulder still counts toward the ten-silver goal. Replaying starts a new ore ledger but does not reset the wallet.
+2. **Catalog and wallet.** In `src/wardrobe.js`, each option lives in one of four slots. A priced option stays out of its picker until owned. `unlockItem()` checks ownership and balance before spending, and selects the unlocked item only in its slot. Starter looks never cost silver.
+3. **Preview versus play.** `src/wardrobe-ui.js` updates the SVG and saves the selected look. `draftRules()` copies that look into a new run. `lookColors()` keeps the preview swatches and the Three.js materials in sync. `makeHero()` switches between the hat models and adds pockets and trim for the Trail Vest. None of the looks changes gameplay.
+4. **Save boundary.** The browser stores only the balance, unlocks, and chosen look, under `silver-rush-wardrobe-v1`. This is local to the browser and site, not a login, a cloud save, or a mid-hunt save. If storage is blocked, changes still work for the current page visit.
+
+**Try this:** Mine a two-silver boulder with **Up to 3 silver**. You should see two silver both in the hunt and in the Wardrobe. Replay, mine it again, then unlock Sunrise. The wallet drops from four to one while the current hunt still shows two. Reload: the dye and one unspent silver are still in the workshop.
+
 ## Checkpoint 06: Adventure Workshop
 
 The game opens in **Build your adventure**. The form has practical defaults so a family can press **Play adventure** without tuning anything. The map card previews the trail rather than trying to render an entire level.

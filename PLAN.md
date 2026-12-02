@@ -1,7 +1,7 @@
 # Silver Rush
 ## Product, game design, and build plan
 
-**Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, and five configurable Woodland critters are playable.
+**Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, silver-funded Wardrobe, and five configurable Woodland critters are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
 **First playable milestone:** The Silver Hunt.
 
@@ -35,7 +35,7 @@ The test of this idea is whether kids notice they can change how the game works.
 
 | Choice | First playable | Later expansion |
 | --- | --- | --- |
-| Hero | A few original hats and outfit colors with a live preview | Hair, skin tones, accessories, and Surprise Me |
+| Hero | Starter looks and six cosmetic unlocks, with a live preview | Hair, skin tones, accessories, and Surprise Me |
 | World | Woodland, generated automatically; preview and reroll | Rocky Hills and other biomes with visibly different terrain and resource mixes |
 | Tools and fantasy weapons | Pickaxe included by default | Choose available equipment from a short list, such as axe and one fantasy weapon; keep tools required for the goal available |
 | Enemies | None | Five cartoon critters with 0–3 of each per level; later add readable strength presets and unlocks |

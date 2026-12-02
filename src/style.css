@@ -35,8 +35,11 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .creator form p{margin:0;font-size:.8rem;color:#c4d7c8}
 #hero-preview{width:56px;height:56px;flex:none}
 #hero-preview .hat{display:none}
-#hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie{display:block}
-.preview-coat{fill:#2ca99b}#hero-preview[data-outfit=berry] .preview-coat{fill:#b84182}#hero-preview[data-outfit=blue] .preview-coat{fill:#477bc4}
+#hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie,#hero-preview[data-hat=bucket] .bucket{display:block}
+.preview-coat{fill:var(--preview-coat,#2ca99b)}
+#hero-preview .hat-fabric{fill:var(--preview-hat,#f3ab3a)}
+.preview-vest{display:none}
+#hero-preview[data-outfit-type=vest] .preview-vest{display:block}
 #applied{margin-top:3px}
 .hotbar{display:flex;gap:6px;flex-wrap:wrap}
 .hotbar button{background:#254848;border:1px solid #79a497;border-radius:10px;min-height:44px;padding:7px 10px;color:#f4f5eb}
@@ -83,3 +86,19 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .play-header h2{font-size:clamp(1.25rem,4vw,1.8rem)}
 .setup-error{margin:14px 0 0;padding:10px;border:1px solid #ffaaa4;border-radius:8px;color:#ffe0db}
 @media(max-width:620px){.creator form{grid-template-columns:minmax(0,1fr)}.setup-header{margin-bottom:15px}}
+
+.wardrobe{margin-top:14px;border-top:1px solid #759a83;padding-top:10px}
+.wardrobe summary{cursor:pointer;min-height:36px;font-weight:800;color:#ffe29b}
+.wardrobe summary:focus-visible{outline:3px solid #ffdf82;outline-offset:2px}
+#wardrobe-balance{margin-left:9px;color:#d7f6ed;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums}
+.wardrobe-shop{padding:0;margin:8px 0;list-style:none;display:grid;gap:6px}
+.wardrobe-shop li{display:flex;align-items:center;justify-content:space-between;gap:7px;padding:5px 6px 5px 8px;border-radius:8px;background:#244845}
+.shop-item{display:grid;gap:2px;font-size:.84rem}
+.shop-item small{color:#d4e6d7}
+.shop-swatch{display:inline-block;width:.7em;height:.7em;border:1px solid #eef4d8;border-radius:50%;margin-right:5px}
+.shop-action{font-size:.8rem;padding:5px 8px;min-height:44px;text-align:center;flex:none}
+.shop-action:disabled{cursor:default;color:#c9dbcc;background:#173637;border-color:#6e9485}
+.shop-owned{font-size:.8rem;color:#a8e0ce}
+#wardrobe-status:not(:empty){min-height:1.2em;color:#ffe29b}
+.wardrobe-storage{font-size:.82rem;color:#ffe29b}
+.game-wallet{font-size:.78rem;color:#ffe29b}

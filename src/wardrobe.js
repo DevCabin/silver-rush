@@ -1,0 +1,72 @@
+// Each option is cosmetic. A catalog entry is the only place that sets its price.
+export const CATALOG=Object.freeze(Object.fromEntries(Object.entries({
+  hat:[
+    {id:"explorer",name:"Explorer",color:0xf3ab3a},
+    {id:"cap",name:"Trail cap",color:0xe25864},
+    {id:"beanie",name:"Beanie",color:0x875ccc},
+    {id:"bucket",name:"Bucket hat",color:0x2ab487,cost:10}
+  ],
+  hatColor:[
+    {id:"original",name:"Original"},
+    {id:"sunrise",name:"Sunrise",color:0xff834f,cost:3},
+    {id:"sky",name:"Sky Blue",color:0x5ac9ff,cost:5}
+  ],
+  outfit:[
+    {id:"teal",name:"Teal",color:0x2ca99b},
+    {id:"berry",name:"Berry",color:0xb84182},
+    {id:"blue",name:"Blue",color:0x477bc4},
+    {id:"fern",name:"Fern Green",color:0x83ae48,cost:6},
+    {id:"sunset",name:"Sunset Gold",color:0xe5a133,cost:7}
+  ],
+  outfitType:[
+    {id:"jacket",name:"Explorer jacket"},
+    {id:"vest",name:"Trail vest",cost:12}
+  ]
+}).map(([slot,options])=>[slot,Object.freeze(options.map(Object.freeze))])));
+export const SLOTS=Object.freeze(Object.keys(CATALOG));
+export const LOOK_DEFAULTS=Object.freeze(Object.fromEntries(SLOTS.map(slot=>[slot,CATALOG[slot][0].id])));
+const key=(slot,id)=>slot+":"+id;
+const unlocks=Object.fromEntries(SLOTS.flatMap(slot=>CATALOG[slot].filter(option=>option.cost).map(option=>[
+  key(slot,option.id),{...option,slot}
+])));
+export const SHOP=Object.freeze(Object.entries(unlocks)
+  .map(([id,item])=>Object.freeze({...item,key:id})).sort((a,b)=>a.cost-b.cost));
+export const WALLET_KEY="silver-rush-wardrobe-v1";
+
+export function availableOptions(slot,owned){
+  return CATALOG[slot].filter(option=>!option.cost||owned.includes(key(slot,option.id)));
+}
+export function normalizeLook(raw,owned=null){
+  return Object.fromEntries(SLOTS.map(slot=>[
+    slot,(owned===null?CATALOG[slot]:availableOptions(slot,owned)).find(o=>o.id===raw?.[slot])?.id??LOOK_DEFAULTS[slot]
+  ]));
+}
+export function lookColors(look){
+  const hat=CATALOG.hat.find(o=>o.id===look.hat);
+  const dye=CATALOG.hatColor.find(o=>o.id===look.hatColor);
+  const outfit=CATALOG.outfit.find(o=>o.id===look.outfit);
+  return {hat:dye?.color??hat?.color??CATALOG.hat[0].color,outfit:outfit?.color??CATALOG.outfit[0].color};
+}
+export function normalizeWardrobe(raw){
+  const balance=Number.isSafeInteger(raw?.balance)&&raw.balance>=0?raw.balance:0;
+  const owned=Array.isArray(raw?.owned)?[...new Set(raw.owned.filter(id=>typeof id==="string"&&Object.hasOwn(unlocks,id)))]:[];
+  return {balance,owned,look:normalizeLook(raw?.look,owned)};
+}
+export function earnSilver(state,amount){
+  if(!Number.isSafeInteger(amount)||amount<=0)return state;
+  return {...state,balance:Math.min(Number.MAX_SAFE_INTEGER,state.balance+amount)};
+}
+export function unlockItem(state,id){
+  const option=Object.hasOwn(unlocks,id)?unlocks[id]:null;
+  if(!option||state.owned.includes(id)||state.balance<option.cost)return state;
+  return {...state,balance:state.balance-option.cost,owned:[...state.owned,id],
+    look:{...state.look,[option.slot]:option.id}};
+}
+export function loadWardrobe(storage){
+  try{return normalizeWardrobe(JSON.parse(storage.getItem(WALLET_KEY)));}
+  catch{return normalizeWardrobe(null);}
+}
+export function saveWardrobe(storage,state){
+  try{storage.setItem(WALLET_KEY,JSON.stringify(state));return true;}
+  catch{return false;}
+}

@@ -1,5 +1,6 @@
 import "./style.css";
 import {createInput} from "./input.js";
+import {createWardrobeUI} from "./wardrobe-ui.js";
 import {createStreamer,districtAt,makePlan,SECTION_COUNT,DEFAULT_SEED,sectionAt,trailX} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
@@ -19,6 +20,7 @@ const resume=document.querySelector("#resume"), error=document.querySelector("#e
 let draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null;
 
 const input=createInput();
+const wardrobe=createWardrobeUI(editor,preview);
 let last=performance.now(),carry=0,notice=0,queued=false;
 let blockers=[],ores=[],animals=[],active=[];
 const messages={
@@ -106,10 +108,7 @@ function begin(seed,rules=draftRules()){
 function draftRules(){
   const values=new FormData(editor);
   const critters=Object.fromEntries(CRITTER_KINDS.map(kind=>[kind,Number(values.get(kind))]));
-  return adventureRules({hat:values.get("hat"),outfit:values.get("outfit"),silverPerSwing:Number(values.get("yield")),critters});
-}
-function paintDraft(){
-  const draft=draftRules();preview.dataset.hat=draft.hat;preview.dataset.outfit=draft.outfit;
+  return adventureRules({...wardrobe.look(),silverPerSwing:Number(values.get("yield")),critters});
 }
 function paintMap(){
   // Use the real planned trail without generating scenery or starting the renderer.
@@ -130,12 +129,11 @@ function paintApplied(){
   const count=Object.values(plan.critters).reduce((total,n)=>total+n,0);
   setText(critterCount,count===0?"Critters this run: none":"Critters this run: "+count);
 }
-editor.addEventListener("input",paintDraft);
 editor.addEventListener("submit",event=>{
   event.preventDefault();
   if(!playing)begin(draftSeed);
 });
-paintDraft();paintMap();
+paintMap();
 replay.addEventListener("click",()=>begin(plan.seed,run.rules));
 resume.addEventListener("click",showGame);
 document.querySelector("#edit").addEventListener("click",showSetup);
@@ -156,9 +154,10 @@ function frame(now){
     // One tap belongs to one tick even when the frame needs several ticks.
     const action=queued;
     queued=false;
-    const before=run.hearts,beforeGuard=run.guard;
+    const before=run.hearts,beforeGuard=run.guard,beforeSilver=run.silver;
     if(run.result==="retreated"||run.result==="bumped")run.result=notice>0?run.result:"start";
     step(run,{...state,use:action},STEP,plan,blockers,ores,animals);
+    if(run.silver>beforeSilver)wardrobe.earn(run.silver-beforeSilver);
     if(action&&run.result!=="start"||run.hearts!==before)notice=1.6;
     if(run.result==="retreated"&&run.guard>beforeGuard){
       view.recenter();

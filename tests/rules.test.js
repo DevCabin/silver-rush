@@ -7,7 +7,7 @@ import {startRun,step,STEP,remainingAt} from '../src/sim.js';
 test('creator values normalize strictly to supported defaults',()=>{
   assert.deepEqual(adventureRules({hat:'unknown',outfit:'constructor',silverPerSwing:100}),DEFAULT_RULES);
   assert.deepEqual(adventureRules({hat:'beanie',outfit:'berry',silverPerSwing:3}),
-    {hat:'beanie',outfit:'berry',silverPerSwing:3,critters:DEFAULT_RULES.critters});
+    {...DEFAULT_RULES,hat:'beanie',outfit:'berry',silverPerSwing:3});
 });
 test('applied rules are snapshotted and new runs retain only the intended rules',()=>{
   const plan=makePlan(),values={hat:'cap',outfit:'blue',silverPerSwing:3};
