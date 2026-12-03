@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,pickerOptions,lookColors,normalizeWardrobe,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
+import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,pickerOptions,lookColors,normalizeLook,normalizeWardrobe,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
 import {startRun,step,STEP} from "../src/sim.js";
 import {makePlan,generateSection} from "../src/world.js";
 
@@ -66,4 +66,22 @@ test("browser storage round trips and bad or unavailable storage degrades safely
   assert.deepEqual(loadWardrobe(storage),{balance:0,owned:["outfit:fern"],look:{...LOOK_DEFAULTS,outfit:"fern"}});
   assert.equal(saveWardrobe(null,loaded),false);
   assert.deepEqual(loadWardrobe(null),normalizeWardrobe(null));
+});
+
+
+test("beanie colors start free without appearing in the shop or recoloring other hats",()=>{
+  const expected=[["pine","Pine Green",0x397e54],["cranberry","Cranberry",0x9b314c]];
+  for(const [id,label,color] of expected){
+    assert.deepEqual(pickerOptions("hatColor",[],"beanie").find(o=>o.id===id),{id,label,disabled:false});
+    assert.ok(!pickerOptions("hatColor",[],"cap").some(o=>o.id===id));
+    assert.ok(!SHOP.some(o=>o.id===id));
+    const raw={hat:"beanie",hatColor:id};
+    const wardrobe=normalizeWardrobe({look:raw,balance:0});
+    assert.equal(wardrobe.look.hatColor,id);
+    assert.equal(wardrobe.balance,0);
+    assert.deepEqual(wardrobe.owned,[]);
+    assert.equal(lookColors(wardrobe.look).hat,color);
+    assert.equal(normalizeLook({...raw,hat:"cap"}).hatColor,"original");
+  }
+  assert.ok(pickerOptions("hatColor",[],"beanie").some(o=>o.id==="sky"&&o.disabled));
 });

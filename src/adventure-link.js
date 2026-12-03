@@ -1,5 +1,5 @@
 import {adventureRules,CRITTER_KINDS,CRITTER_MAX,SILVER_YIELDS} from "./rules.js";
-import {CATALOG,SLOTS} from "./wardrobe.js";
+import {CATALOG,SLOTS,normalizeLook} from "./wardrobe.js";
 import {terrainTheme} from "./terrain.js";
 import {adventureChoice,CLASSIC_TITLE,LANTERN_TITLE,LANTERN_SEED} from "./mission.js";
 
@@ -49,6 +49,8 @@ export function readAdventureHash(hash){
       if(!CATALOG[slot].some(o=>o.id===options[i]))throw Error();
       return [slot,options[i]];
     }));
+    const compatibleLook=normalizeLook(look);
+    if(SLOTS.some(slot=>compatibleLook[slot]!==look[slot]))throw Error();
     const silverPerSwing=options[SLOTS.length];
     if(!SILVER_YIELDS.includes(silverPerSwing))throw Error();
     const critters=Object.fromEntries(CRITTER_KINDS.map((kind,i)=>{

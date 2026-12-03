@@ -38,7 +38,7 @@ export function createWardrobeUI(editor,preview){
   let state=loadWardrobe(storage);
   function refreshChoices(){
     for(const slot of SLOTS){
-      select[slot].replaceChildren(...pickerOptions(slot,state.owned).map(item=>{
+      select[slot].replaceChildren(...pickerOptions(slot,state.owned,state.look.hat).map(item=>{
         const option=new Option(item.label,item.id);
         option.disabled=item.disabled;
         return option;

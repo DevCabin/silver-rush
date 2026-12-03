@@ -58,3 +58,18 @@ test("name length is bounded and a split emoji does not make invalid JSON",()=>{
  assert.ok(name.isWellFormed());
  assert.equal(adventureName("a".repeat(47)+" rest"),"a".repeat(47));
 });
+
+
+test("free beanie colors survive a share link without changing its format",()=>{
+  for(const hatColor of ["pine","cranberry"]){
+    const hash=adventureHash({...raw,rules:{...raw.rules,hat:"beanie",hatColor}});
+    const decoded=readAdventureHash(hash);
+    assert.equal(fromHash(hash)[0],1);
+    assert.equal(decoded.status,"ok");
+    assert.equal(decoded.adventure.rules.hat,"beanie");
+    assert.equal(decoded.adventure.rules.hatColor,hatColor);
+    const invalid=fromHash(hash);
+    invalid[6]="cap";
+    assert.deepEqual(readAdventureHash(asHash(invalid)),{status:"invalid"});
+  }
+});

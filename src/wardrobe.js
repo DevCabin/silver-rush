@@ -8,6 +8,8 @@ export const CATALOG=Object.freeze(Object.fromEntries(Object.entries({
   ],
   hatColor:[
     {id:"original",name:"Original"},
+    {id:"pine",name:"Pine Green",color:0x397e54,forHat:"beanie"},
+    {id:"cranberry",name:"Cranberry",color:0x9b314c,forHat:"beanie"},
     {id:"sunrise",name:"Sunrise",color:0xff834f,cost:3},
     {id:"sky",name:"Sky Blue",color:0x5ac9ff,cost:5}
   ],
@@ -34,24 +36,26 @@ export const SHOP=Object.freeze(Object.entries(unlocks)
 export const WALLET_KEY="silver-rush-wardrobe-v1";
 
 const isLocked=(slot,option,owned)=>Boolean(option.cost&&!owned.includes(key(slot,option.id)));
-export function availableOptions(slot,owned){
-  return CATALOG[slot].filter(option=>!isLocked(slot,option,owned));
+const fitsHat=(option,hat)=>!option.forHat||option.forHat===hat;
+export function availableOptions(slot,owned,hat){
+  return CATALOG[slot].filter(option=>fitsHat(option,hat)&&!isLocked(slot,option,owned));
 }
-export function pickerOptions(slot,owned){
-  return CATALOG[slot].map(option=>{
+export function pickerOptions(slot,owned,hat){
+  return CATALOG[slot].filter(option=>fitsHat(option,hat)).map(option=>{
     const locked=isLocked(slot,option,owned);
     return {id:option.id,disabled:locked,
       label:locked?option.name+" · "+option.cost+" silver · Locked":option.name};
   });
 }
 export function normalizeLook(raw,owned=null){
-  return Object.fromEntries(SLOTS.map(slot=>[
-    slot,(owned===null?CATALOG[slot]:availableOptions(slot,owned)).find(o=>o.id===raw?.[slot])?.id??LOOK_DEFAULTS[slot]
-  ]));
+  const find=(slot,hat)=>(owned===null?CATALOG[slot].filter(o=>fitsHat(o,hat)):availableOptions(slot,owned,hat))
+    .find(o=>o.id===raw?.[slot])?.id??LOOK_DEFAULTS[slot];
+  const hat=find("hat");
+  return Object.fromEntries(SLOTS.map(slot=>[slot,slot==="hat"?hat:find(slot,hat)]));
 }
 export function lookColors(look){
   const hat=CATALOG.hat.find(o=>o.id===look.hat);
-  const dye=CATALOG.hatColor.find(o=>o.id===look.hatColor);
+  const dye=CATALOG.hatColor.find(o=>o.id===look.hatColor&&fitsHat(o,look.hat));
   const outfit=CATALOG.outfit.find(o=>o.id===look.outfit);
   return {hat:dye?.color??hat?.color??CATALOG.hat[0].color,outfit:outfit?.color??CATALOG.outfit[0].color};
 }
