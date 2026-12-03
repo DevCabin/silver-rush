@@ -8,7 +8,7 @@ import {adventureChoice} from "../src/mission.js";
 const plan=makePlan(CHICKS_SEED);
 const mission=chickMission(plan,adventureChoice("chicks","sign"));
 const point=(x,z)=>({x,z});
-const tick=(state,hero,count=1)=>{let event;for(let i=0;i<count;i++)event=updateRescue(state,mission,hero,STEP)??event;return event;};
+const tick=(state,hero,count=1,selected=mission)=>{let event;for(let i=0;i<count;i++)event=updateRescue(state,selected,hero,STEP)??event;return event;};
 test("three chicks wait in place until approached, then walk after the player",()=>{
   const state=startRescue(mission,plan.spawn);
   tick(state,plan.spawn,1200);
@@ -20,7 +20,9 @@ test("three chicks wait in place until approached, then walk after the player",(
   assert.ok(chick.x>left+2);
   assert.equal(state.home,0);
 });
-test("walk the full trail, gather chicks and bring them home using the game movement loop",()=>{
+function playRescue(terrain, count){
+  const plan=makePlan(CHICKS_SEED,undefined,1,terrain);
+  const mission=chickMission(plan,adventureChoice("chicks","sign",count));
   const run=startRun(plan),state=startRescue(mission,run);
   const blockers=[0,1,2].flatMap(i=>{const s=generateSection(plan,i);return [...s.trees,...s.ores];});
   function walk(to) {
@@ -28,7 +30,7 @@ test("walk the full trail, gather chicks and bring them home using the game move
       const x=to.x-run.x,z=to.z-run.z;
       if(Math.hypot(x,z)<.085)return;
       step(run,{x:x*10,z:z*10},STEP,plan,blockers,[],[],true);
-      tick(state,run);
+      tick(state,run,1,mission);
     }
     assert.fail("could not reach "+JSON.stringify(to)+" from "+JSON.stringify([run.x,run.z]));
   }
@@ -37,28 +39,34 @@ test("walk the full trail, gather chicks and bring them home using the game move
     for(let at=run.z+direction*.25;direction*(z-at)>0;at+=direction*.25)walk(point(trailX(plan,sectionAt(at),at),at));
     walk(point(trailX(plan,sectionAt(z),z),z));
   };
-  for(const chick of mission.chicks){
+  for(const chick of [...mission.chicks].sort((a,b)=>b.z-a.z)){
     reachZ(chick.z);
     walk(chick);
     walk(chick.clue);
   }
-  assert.equal(state.found,3);
+  assert.equal(state.found,count);
   assert.equal(state.home,0);
   reachZ(mission.coop.z);
   walk(mission.coop);
-  tick(state,run,600);
-  assert.equal(state.home,3);
+  tick(state,run,600,mission);
+  assert.equal(state.home,count);
   assert.equal(state.complete,true);
   assert.ok(state.chicks.every(c=>c.state==="home"));
   assert.equal(startRescue(mission,plan.spawn).found,0);
-});
+  assert.equal(new Set(state.chicks.map(c=>c.x.toFixed(1)+","+c.z.toFixed(1))).size,count);
+}
+for(const terrain of ["woodland","mountain","beach"]){
+  test(terrain+": full rescue works for every count from one to ten",()=>{
+    for(let count=1;count<=10;count++)playRescue(terrain,count);
+  });
+}
 test("share links carry the chick mission and clue without altering other missions",()=>{
   const link=adventureHash({seed:999,name:"Chick Trail",choice:{id:"chicks",clue:"tracks"},terrain:"beach"});
   const decoded=readAdventureHash(link);
   assert.equal(decoded.status,"ok");
   assert.equal(decoded.adventure.name,"Chick Trail");
   assert.equal(decoded.adventure.seed,CHICKS_SEED);
-  assert.equal(decoded.adventure.terrain,"woodland");
-  assert.deepEqual(decoded.adventure.choice,{id:"chicks",clue:"tracks"});
+  assert.equal(decoded.adventure.terrain,"beach");
+  assert.deepEqual(decoded.adventure.choice,{id:"chicks",clue:"tracks",chickCount:3});
   assert.equal(readAdventureHash(adventureHash({choice:{id:"chicks"}})).adventure.name,CHICKS_TITLE);
 });

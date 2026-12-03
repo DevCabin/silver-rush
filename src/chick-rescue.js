@@ -1,4 +1,6 @@
 import {DEFAULT_SEED,generateSection,trailX} from "./world.js";
+import {DEFAULT_CHICK_COUNT} from "./mission.js";
+import {terrainProfile} from "./terrain.js";
 
 export const CHICKS_SEED=DEFAULT_SEED;
 export const CHICKS_TITLE="The Runaway Chicks";
@@ -10,17 +12,20 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function chickMission(plan,choice){
   if(choice.id!=="chicks")return null;
   const sections=[0,1,2].map(i=>generateSection(plan,i));
-  const spots=[[0,10,1],[1,1.25,-1],[2,-13,1]];
+  // The first three are the original rescue. Larger flocks fill in between.
+  const spots=[[0,10,1],[1,1.25,-1],[2,-13,1],[0,13,-1],[1,5.5,1],
+    [1,-2,1],[1,-5.2,-1],[2,-8.8,1],[2,-16.2,-1],[2,-19,1]]
+    .slice(0,choice.chickCount??DEFAULT_CHICK_COUNT);
   const chicks=spots.map(([section,z,side],i)=>{
     const center=trailX(plan,section,z);
     const blockers=[...sections[section].trees,...sections[section].ores];
     // Keep the chick and the approach clear without changing the existing map.
-    const clear=(x,radius)=>blockers.every(b=>Math.hypot(b.x-x,b.z-z)>b.radius+radius);
+    const clear=(x,radius)=>x>plan.bounds.minX+radius&&x<plan.bounds.maxX-radius&&blockers.every(b=>Math.hypot(b.x-x,b.z-z)>b.radius+radius);
     const offsets=[side*2.35,-side*2.35,side*1.75,-side*1.75,side*1.2,-side*1.2];
     const d=offsets.find(o=>[.25,.5,.75,1].every(f=>clear(center+o*f,.58)))??0;
     return {id:i,x:center+d,z,clue:{x:center,z,side:Math.sign(d)||side}};
   });
-  return {chicks,coop:{x:trailX(plan,0,16.2),z:16.2,radius:1.65},clue:choice.clue};
+  return {chicks,coop:{x:trailX(plan,0,16.2),z:16.2,radius:1.65},clue:choice.clue,homeDistrict:terrainProfile(plan.terrain).districts[0]};
 }
 
 export function startRescue(mission,run){
@@ -66,7 +71,9 @@ export function updateRescue(rescue,mission,hero,dt){
     rescue.found++;event="chick";
   }
   for(const chick of rescue.chicks.filter(c=>c.state==="following").sort((a,b)=>a.order-b.order)){
-    const slot={x:mission.coop.x+(chick.id-1)*.65,z:mission.coop.z+.42};
+    const first=Math.floor(chick.id/5)*5,count=Math.min(5,rescue.chicks.length-first);
+    const slot={x:mission.coop.x+(chick.id-first-(count-1)/2)*.48,
+      z:mission.coop.z+(chick.id<5?.37:.91)};
     const target=inCoop?slot:breadcrumb(rescue,Math.max(chick.joinAt,rescue.distance-.72-rank*.62));
     rank++;
     walk(chick,target,dt);
@@ -79,8 +86,10 @@ export function updateRescue(rescue,mission,hero,dt){
 }
 
 export function rescueDirection(rescue,mission,hero){
-  if(rescue.complete)return "All three chicks are safe!";
-  if(rescue.found===rescue.chicks.length)return "All three found! Walk into the marked coop area at the Trailhead and wait for them to catch up.";
-  if(distance(hero,mission.coop)<2.8)return "Follow the trail to find the chicks. Walk close and they’ll follow you back here.";
+  const solo=rescue.chicks.length===1;
+  if(rescue.complete)return solo?"The chick is safe!":"All "+rescue.chicks.length+" chicks are safe!";
+  if(rescue.found===rescue.chicks.length)return (solo?"Chick found!":"All "+rescue.chicks.length+" found!")+
+    " Walk into the marked coop at "+mission.homeDistrict+" and wait for "+(solo?"it":"them")+" to catch up.";
+  if(distance(hero,mission.coop)<2.8)return solo?"Follow the trail to find the chick. Walk close and it’ll follow you back here.":"Follow the trail to find the chicks. Walk close and they’ll follow you back here.";
   return mission.clue==="tracks"?"Watch for little tracks beside the trail. Walk close to a chick and it’ll follow.":"Look for the yellow chick signs beside the trail. Walk close to a chick and it’ll follow.";
 }

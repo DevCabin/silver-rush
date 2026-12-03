@@ -54,3 +54,25 @@ test("nest relocates one enabled goose, respects peaceful settings, and leaves c
     assert.equal(storySection(ridge,null,p.critters),ridge);
   }
 });
+test("mountain and beach lanterns have a clear lens path, reachable beacon, and valid nest",()=>{
+  for(const terrain of ["mountain","beach"]){
+    const plan=makePlan(LANTERN_SEED,{goose:0},1,terrain);
+    for(const clue of ["sign","tracks"]){
+      const mission=lanternMission(plan,adventureChoice("lantern",clue)),run=startRun(plan);
+      const sections=[0,1,2].map(i=>generateSection(plan,i));
+      const blocks=sections.flatMap(s=>[...s.trees,...s.ores]);
+      const clear=(x,z,r=HERO_RADIUS)=>x>plan.bounds.minX+r&&x<plan.bounds.maxX-r&&
+        blocks.every(b=>Math.hypot(x-b.x,z-b.z)>b.radius+r);
+      let x=trailX(plan,1,mission.lens.z);
+      for(let i=0;i<=64;i++)assert.ok(clear(x+(mission.lens.x-x)*i/64,mission.lens.z));
+      assert.ok(clear(mission.nest.x,mission.nest.z,.34));
+      assert.match(lanternDirection(run,mission),terrain==="mountain"?/Frost Pass/:/Palm Cove/);
+      Object.assign(run,mission.lens);
+      assert.equal(useStory(run,mission),"lens");
+      const z=mission.beacon.z+1.48;
+      Object.assign(run,{x:trailX(plan,2,z),z,silver:REPAIR_SILVER});
+      assert.ok(clear(run.x,run.z));
+      assert.equal(useStory(run,mission),"lit");
+    }
+  }
+});

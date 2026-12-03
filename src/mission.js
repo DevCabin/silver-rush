@@ -1,4 +1,5 @@
-import {DEFAULT_SEED,LANTERN_NEST,trailX} from "./world.js";
+import {terrainProfile} from "./terrain.js";
+import {DEFAULT_SEED,LANTERN_NEST,trailX,generateSection} from "./world.js";
 
 export const LANTERN_SEED=DEFAULT_SEED;
 export const REPAIR_SILVER=4;
@@ -7,8 +8,14 @@ export const CLASSIC_TITLE="The Silver Hunt";
 const range=1.98;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
-export function adventureChoice(mission,clue){
-  return Object.freeze({id:["lantern","chicks"].includes(mission)?mission:"classic",clue:clue==="tracks"?"tracks":"sign"});
+export const DEFAULT_CHICK_COUNT=3;
+export const MAX_CHICK_COUNT=10;
+
+export function adventureChoice(mission,clue,chickCount){
+  const id=["lantern","chicks"].includes(mission)?mission:"classic";
+  const choice={id,clue:clue==="tracks"?"tracks":"sign"};
+  if(id==="chicks")choice.chickCount=Number.isInteger(chickCount)?Math.min(MAX_CHICK_COUNT,Math.max(1,chickCount)):DEFAULT_CHICK_COUNT;
+  return Object.freeze(choice);
 }
 
 // Authored beats on a fixed seed. Only use the known-good map in this playtest.
@@ -18,9 +25,18 @@ export function lanternMission(plan,choice){
   const side=Math.sign(stash.x-center);
   const lens={x:stash.approachX-side*.05,z:stash.z};
   const fork={x:center+side*1.25,z:lens.z,side};
-  const nest={...LANTERN_NEST};
+  let nest={...LANTERN_NEST};
+  if(plan.terrain!=="woodland"){
+    const section=generateSection(plan,1);
+    const blockers=[...section.trees,...section.ores];
+    const spot=[[1.75,1.35],[1.45,-1.65],[-1.5,1.65],[-1.8,-1.3]]
+      .map(([x,z])=>({x:lens.x+side*x,z:lens.z+z}))
+      .find(p=>p.z>-6.4&&p.z<6.4&&p.x>plan.bounds.minX+1&&p.x<plan.bounds.maxX-1&&
+        blockers.every(b=>distance(p,b)>b.radius+.64));
+    nest=spot??{x:fork.x,z:fork.z+.7};
+  }
   const beaconZ=-19.2;
-  return {lens,fork,nest,beacon:{x:trailX(plan,2,beaconZ),z:beaconZ},clue:choice.clue};
+  return {lens,fork,nest,beacon:{x:trailX(plan,2,beaconZ),z:beaconZ},clue:choice.clue,districts:terrainProfile(plan.terrain).districts};
 }
 
 export function storySection(section,mission,critters){
@@ -49,11 +65,12 @@ export function useStory(run,mission){
 
 export function lanternDirection(run,mission){
   if(run.lanternLit)return "The beacon is lit. You brought the trail back to life!";
-  if(run.z>=7)return "Start by following the trail into Midwood.";
+  const [,middle,far]=mission.districts;
+  if(run.z>=7)return "Start by following the trail into "+middle+".";
   if(!run.lensFound){
-    if(run.z<0)return "The lens is back in Midwood. Look where the clue leads into the grove.";
-    return mission.clue==="tracks"?"Follow the little tracks off the trail in Midwood.":"Look for the broken lantern post in Midwood. Its arrow points toward the grove.";
+    if(run.z<0)return "The lens is in "+middle+". Follow the clue off the trail.";
+    return mission.clue==="tracks"?"Follow the little tracks off the trail in "+middle+".":"Look for the broken lantern post in "+middle+". Its arrow points toward the lens.";
   }
   if(run.silver<REPAIR_SILVER)return "The lens is safe. Mine "+(REPAIR_SILVER-run.silver)+" more silver to repair the beacon.";
-  return "You have both parts! Follow the trail to the beacon at the far end of Silver Ridge.";
+  return "You have both parts! Follow the trail to the beacon at the far end of "+far+".";
 }

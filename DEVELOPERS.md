@@ -279,3 +279,19 @@ carry over to a different hat. The preview and game read the same resolved RGB v
 6. `mission-view.js` draws the chicks, selected clues and coop from that state. The game
    never counts objects by inspecting the scene. Run `npm test` for a full simulated
    walk down the trail and back plus the idle, safety, and share-link checks.
+
+## Checkpoint 15: Terrain and flock size are part of the adventure
+
+- The Workshop now shares one terrain picker over all three missions, with a 1–10 rescue
+  setting shown only in The Runaway Chicks. Story maps still use a fixed seed for each
+  terrain, so two players get the same trail and clues.
+- `chick-rescue.js` keeps the first three locations from Checkpoint 14 and adds seven more.
+  Each location chooses a clear approach from that terrain's trail. The coop has two
+  short rows of slots so ten chicks fit inside the same marked area.
+- `mission.js` rebuilds the lantern clues from the selected terrain's lens and ridge sites,
+  and uses the terrain's own district names. The original Woodland layout stays intact.
+- `adventure-link.js` continues to write version 1 for rules the previous build understood.
+  Version 2 adds a final count and allows story terrain other than Woodland. Version 1
+  rescue links still open as Woodland with three chicks. Bad version 2 counts are rejected.
+- Tests walk all thirty terrain/count rescue combinations in simulation, then check new
+  lantern routes, backward compatibility, and malformed links.

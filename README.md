@@ -53,8 +53,8 @@ Read [DEVELOPERS.md](DEVELOPERS.md) for the walkthrough and [PLAN.md](PLAN.md) f
 
 ### The Runaway Chicks
 
-Choose this mission in the Workshop for a peaceful Woodland adventure. Three little chicks
-wait beside the trail. Pick yellow signs or footprints as clues, walk close to each chick,
-and lead them into the marked coop area at the Trailhead. The nearby wildlife will mill
+Choose this mission in the Workshop for a peaceful adventure in Woodland, Snowy Mountain,
+or Beach. Set how many chicks to rescue (1–10, default 3). Pick signs or footprints, walk close to each chick,
+and lead them into the marked coop at the first district. The nearby wildlife will mill
 about, but won't chase you in this mission. Other adventures keep their existing chase behavior.
-Share and Replay both start a fresh rescue.
+Share and Replay both start a fresh rescue. Lost Lantern also supports all three terrains.

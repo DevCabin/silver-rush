@@ -38,7 +38,7 @@ test("a fresh visitor gets the same streamed map and starts at zero with full he
 test("lantern missions keep their fixed world and the chosen clue",()=>{
  const {adventure}=readAdventureHash(adventureHash({...raw,name:"",choice:{id:"lantern",clue:"tracks"}}));
  assert.equal(adventure.seed,LANTERN_SEED);
- assert.equal(adventure.terrain,"woodland");
+ assert.equal(adventure.terrain,"beach");
  assert.equal(adventure.choice.clue,"tracks");
  assert.equal(adventure.name,"Light the Lost Lantern");
 });
@@ -71,5 +71,32 @@ test("free beanie colors survive a share link without changing its format",()=>{
     const invalid=fromHash(hash);
     invalid[6]="cap";
     assert.deepEqual(readAdventureHash(asHash(invalid)),{status:"invalid"});
+  }
+});
+
+
+test("legacy Woodland links stay byte-compatible, and new terrain and flock counts round-trip",()=>{
+  for(const id of ["classic","lantern","chicks"]){
+    const hash=adventureHash({...raw,terrain:"woodland",choice:{id,clue:"tracks"}});
+    assert.equal(fromHash(hash)[0],1);
+    const archived=fromHash(hash);
+    assert.equal(readAdventureHash(asHash(archived)).status,"ok");
+    if(id==="chicks")assert.equal(readAdventureHash(asHash(archived)).adventure.choice.chickCount,3);
+  }
+  for(const terrain of ["woodland","mountain","beach"])for(const chickCount of [1,10]){
+    const hash=adventureHash({...raw,terrain,choice:{id:"chicks",clue:"tracks",chickCount}});
+    assert.equal(fromHash(hash)[0],2);
+    assert.equal(readAdventureHash(hash).adventure.terrain,terrain);
+    assert.equal(readAdventureHash(hash).adventure.choice.chickCount,chickCount);
+    for(const invalid of [0,11,1.5,"10"]){
+      const data=fromHash(hash);data[data.length-1]=invalid;
+      assert.equal(readAdventureHash(asHash(data)).status,"invalid");
+    }
+  }
+  for(const terrain of ["mountain","beach"]){
+    const hash=adventureHash({...raw,terrain,choice:{id:"lantern",clue:"sign"}});
+    assert.equal(fromHash(hash)[0],2);
+    assert.equal(readAdventureHash(hash).adventure.terrain,terrain);
+    assert.equal(readAdventureHash(hash).adventure.choice.chickCount,undefined);
   }
 });

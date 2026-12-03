@@ -102,3 +102,9 @@ Trailhead coop. Keep the chicks stationary before discovery, then have them foll
 player and count as safe only after they reach the pen. Preserve safe, peaceful wildlife
 in this mission and add idle wander to the other missions without changing pursuit rules.
 Consider a three-or-five choice after a family playtest.
+
+### Checkpoint 15: All terrains for both stories
+
+Enable Woodland, Snowy Mountain and Beach in Lost Lantern and Runaway Chicks.
+Expose 1–10 rescue chicks with a three-chick default. Test safe approaches and two-row
+coop capacity, and keep lower-version shared adventures playable.

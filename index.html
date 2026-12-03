@@ -41,6 +41,9 @@
           <label class="creator-field" id="clue-field" for="mission-clue">Which clues should players follow?
             <select id="mission-clue" name="clue"><option value="sign">Clue in plain sight</option><option value="tracks">Follow the tracks</option></select>
           </label>
+          <label class="creator-field" id="chick-count-field" for="chick-count" hidden>Chicks to rescue
+            <select id="chick-count" name="chickCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
+          </label>
         </div>
         <p id="mission-brief">The ridge beacon has gone dark. Find its missing lens and mine four silver to get it shining again.</p>
       </fieldset>
@@ -80,7 +83,7 @@
           <select id="terrain-choice" name="terrain" aria-describedby="terrain-note">
             <option value="woodland">Woodland</option><option value="mountain">Snowy Mountain</option><option value="beach">Beach</option>
           </select>
-          <small id="terrain-note">Choose The Silver Hunt to change terrain.</small>
+          <small id="terrain-note">Each story has a fixed trail for each terrain.</small>
         </div>
         <svg class="map-preview" viewBox="0 0 200 105" role="img" aria-label="Woodland trail preview, from the Trailhead at the bottom to Silver Ridge at the top">
           <rect id="preview-ground" width="200" height="105" fill="#558064"/>
@@ -165,7 +168,7 @@
           <path d="M43 40V22h-3v-9l8-6 8 6v9h-3v18z" fill="#121a2b"/>
           <path d="M46 15h4v5h-4z" fill="#637080"/>
         </svg>
-        <b>Silver Ridge</b><small>The beacon is dark.</small>
+        <b id="postcard-district">Silver Ridge</b><small>The beacon is dark.</small>
       </aside>
       <div id="mission-complete" class="mission-complete" hidden>
         <p class="eyebrow">ADVENTURE COMPLETE</p>
