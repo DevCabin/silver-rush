@@ -1,0 +1,61 @@
+import {adventureRules,CRITTER_KINDS,CRITTER_MAX,SILVER_YIELDS} from "./rules.js";
+import {CATALOG,SLOTS} from "./wardrobe.js";
+import {terrainTheme} from "./terrain.js";
+import {adventureChoice,CLASSIC_TITLE,LANTERN_TITLE,LANTERN_SEED} from "./mission.js";
+
+// Keep the version tied to the map generator as well as the URL format.
+const VERSION=1;
+const PREFIX="#adventure=";
+const LIMIT=1800;
+export const NAME_LIMIT=48;
+
+export function adventureName(value){
+  return String(value??"").replace(/[\p{Cc}\p{Cf}]/gu,"").trim().slice(0,NAME_LIMIT).toWellFormed().trimEnd();
+}
+
+export function makeAdventure({name,seed,rules,choice,terrain}){
+  const selected=adventureChoice(choice?.id,choice?.clue);
+  const story=selected.id==="lantern";
+  return Object.freeze({
+    name:adventureName(name)||(story?LANTERN_TITLE:CLASSIC_TITLE),
+    seed:story?LANTERN_SEED:seed>>>0,
+    rules:adventureRules(rules),choice:selected,terrain:story?"woodland":terrainTheme(terrain),
+  });
+}
+
+export function adventureHash(adventure){
+  const {name,seed,rules,choice,terrain}=makeAdventure(adventure);
+  const data=[VERSION,name,seed,choice.id,choice.clue,terrain,
+    ...SLOTS.map(slot=>rules[slot]),rules.silverPerSwing,
+    ...CRITTER_KINDS.map(kind=>rules.critters[kind])];
+  const bytes=new TextEncoder().encode(JSON.stringify(data));
+  return PREFIX+btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+}
+
+export function readAdventureHash(hash){
+  if(!hash.startsWith(PREFIX))return {status:"absent"};
+  const encoded=hash.slice(PREFIX.length);
+  try{
+    if(encoded.length>LIMIT||!/^[\w-]+$/.test(encoded))throw Error();
+    const bytes=Uint8Array.from(atob(encoded.replaceAll("-","+").replaceAll("_","/")),c=>c.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+    if(!Array.isArray(data)||data.length!==7+SLOTS.length+CRITTER_KINDS.length)throw Error();
+    const [version,name,seed,id,clue,terrain,...options]=data;
+    if(version!==VERSION||typeof name!=="string"||!name||adventureName(name)!==name||
+       !Number.isInteger(seed)||seed<0||seed>0xffffffff||
+       !["lantern","classic"].includes(id)||!["sign","tracks"].includes(clue)||
+       terrainTheme(terrain)!==terrain||(id==="lantern"&&(seed!==LANTERN_SEED||terrain!=="woodland")))throw Error();
+    const look=Object.fromEntries(SLOTS.map((slot,i)=>{
+      if(!CATALOG[slot].some(o=>o.id===options[i]))throw Error();
+      return [slot,options[i]];
+    }));
+    const silverPerSwing=options[SLOTS.length];
+    if(!SILVER_YIELDS.includes(silverPerSwing))throw Error();
+    const critters=Object.fromEntries(CRITTER_KINDS.map((kind,i)=>{
+      const n=options[SLOTS.length+1+i];
+      if(!Number.isInteger(n)||n<0||n>CRITTER_MAX)throw Error();
+      return [kind,n];
+    }));
+    return {status:"ok",adventure:makeAdventure({name,seed,rules:{...look,silverPerSwing,critters},choice:{id,clue},terrain})};
+  }catch{return {status:"invalid"};}
+}

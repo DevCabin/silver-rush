@@ -1,3 +1,4 @@
+import {adventureHash,adventureName,readAdventureHash} from "./adventure-link.js";
 import {terrainProfile,terrainTheme} from "./terrain.js";
 import "./style.css";
 import {createInput} from "./input.js";
@@ -26,7 +27,12 @@ const choiceInput=document.querySelector("#mission-choice"),clueInput=document.q
 const complete=document.querySelector("#mission-complete"),postcard=document.querySelector("#mission-postcard");
 const title=document.querySelector("#play-title"),goalText=document.querySelector("#active-goal"),lensStatus=document.querySelector("#lens-status");
 let classicTerrain="woodland",draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission;
-let storyNotice="";
+let storyNotice="",runName="",incoming=null,sharedRun=false;
+const byId=id=>document.getElementById(id);
+const shared=byId("shared"),sharedTitle=byId("shared-title"),sharedError=byId("shared-error");
+const edit=byId("edit"),nameInput=byId("adventure-name"),shareResult=byId("share-result");
+const shareStatus=byId("share-status"),shareURL=byId("adventure-url");
+const hideShare=()=>{shareResult.hidden=true;shareURL.value="";};
 
 const input=createInput();
 const sounds=createSound(document.querySelector("#sound")),feet=footsteps();
@@ -102,7 +108,7 @@ function paint(near){
 function clearTime(){carry=0;last=performance.now();queued=false;feet.reset();}
 function showGame(){
   sounds.unlock();
-  creator.hidden=true;game.hidden=false;view.resize();
+  creator.hidden=true;shared.hidden=true;game.hidden=false;view.resize();
   input.setEnabled(true);clearTime();
   playing=true;
   frameId=requestAnimationFrame(frame);
@@ -120,24 +126,29 @@ function showSetup(){
 }
 function draftChoice(){return adventureChoice(choiceInput.value,clueInput.value);}
 const selectedTerrain=chosen=>chosen.id==="lantern"?"woodland":classicTerrain;
-function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerrain(chosen)){
+function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerrain(chosen),name=adventureName(nameInput.value),fromLink=false){
   const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters,rules.silverPerSwing,terrain);
   if(!view){
     // The canvas needs a measured host, but setup should stay usable without WebGL.
     game.hidden=false;
     try{view=createView(document.querySelector("#view"));}
     catch(err){
-      game.hidden=true;error.hidden=false;
-      error.textContent="The 3D view couldn’t start. Try a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
+      game.hidden=true;
+      const message=fromLink?sharedError:error;
+      message.hidden=false;
+      message.textContent="The 3D view couldn’t start. Try a current Chrome, Edge, or Safari browser with graphics acceleration enabled.";
       console.error(err);return;
     }
   }
-  error.hidden=true;
+  error.hidden=true;sharedError.hidden=true;
+  runName=name;sharedRun=fromLink;
+  setText(edit,fromLink?"Back to adventure":"Edit adventure");
+  byId("remix").textContent=fromLink?"Back to adventure":"Remix adventure";
   plan=next;choice=chosen;mission=lanternMission(plan,choice);
   stream=createStreamer(plan,(p,i)=>storySection(generateSection(p,i),mission,p.critters));
   run=startRun(plan,rules);
   complete.hidden=true;storyNotice="";notice=0;active=[];
-  setText(title,mission?LANTERN_TITLE:CLASSIC_TITLE);
+  setText(title,runName||(mission?LANTERN_TITLE:CLASSIC_TITLE));
   setText(goalText,mission?"Restore the beacon":"Gather 10 silver");
   view.reset(plan,mission,plan.critters.goose>0);
   syncSections();paint(null);paintApplied();
@@ -202,16 +213,80 @@ editor.addEventListener("submit",event=>{
 paintMap();
 choiceInput.addEventListener("change",paintMap);
 terrainInput.addEventListener("change",()=>{classicTerrain=terrainTheme(terrainInput.value);paintMap();});
-replay.addEventListener("click",()=>{begin(plan.seed,run.rules,choice,plan.terrain);title.focus({preventScroll:true});});
+replay.addEventListener("click",()=>{begin(plan.seed,run.rules,choice,plan.terrain,runName,sharedRun);title.focus({preventScroll:true});});
 document.querySelector("#remix").addEventListener("click",()=>{
+  if(sharedRun){showShared();return;}
   choiceInput.value=choice.id;clueInput.value=choice.clue;paintMap();showSetup();clueInput.focus();
 });
 resume.addEventListener("click",showGame);
-document.querySelector("#edit").addEventListener("click",showSetup);
+edit.addEventListener("click",()=>sharedRun?showShared():showSetup());
 reroll.addEventListener("click",()=>{
   draftSeed=nextMapSeed(draftSeed,crypto.getRandomValues(new Uint32Array(1))[0]);
-  paintMap();
+  hideShare();paintMap();
 });
+editor.addEventListener("input",hideShare);
+editor.addEventListener("change",hideShare);
+byId("wardrobe-shop").addEventListener("click",hideShare);
+
+// Sharing the draft does not start a run or modify the local wardrobe.
+byId("copy-adventure").addEventListener("click",async()=>{
+  if(!editor.reportValidity())return;
+  const chosen=draftChoice(),url=new URL(location.href);
+  if(!["http:","https:"].includes(url.protocol)){
+    shareResult.hidden=false;shareURL.parentElement.hidden=true;
+    setText(shareStatus,"Open the hosted Silver Rush site to make a link you can send.");
+    return;
+  }
+  url.hash=adventureHash({name:nameInput.value,seed:draftSeed,rules:draftRules(),choice:chosen,terrain:selectedTerrain(chosen)});
+  shareResult.hidden=false;shareURL.parentElement.hidden=false;shareURL.value=url.href;
+  setText(shareStatus,"Copy the play link to send this adventure.");
+  try{
+    await navigator.clipboard.writeText(url.href);
+    if(shareURL.value===url.href)setText(shareStatus,"Link copied! Send it to your next player.");
+  }catch{
+    if(shareURL.value===url.href){shareURL.focus();shareURL.select();}
+  }
+});
+shareURL.addEventListener("focus",()=>shareURL.select());
+function clearSharedHash(){
+  if(location.hash.startsWith("#adventure="))history.replaceState(null,"",location.pathname+location.search);
+}
+function showShared(){
+  playing=false;cancelAnimationFrame(frameId);frameId=null;input.setEnabled(false);clearTime();
+  game.hidden=true;creator.hidden=true;shared.hidden=false;
+  const {name,seed,rules,choice,terrain}=incoming;
+  const layout=makePlan(seed,rules.critters,rules.silverPerSwing,terrain).layout.name;
+  const goal=choice.id==="lantern"?"Find the lens, mine four silver, and light the beacon.":"Gather ten silver.";
+  setText(sharedTitle,name);
+  setText(byId("shared-about"),terrainProfile(terrain).name+" · "+layout+". "+goal);
+  sharedTitle.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function receiveLink(){
+  const decoded=readAdventureHash(location.hash);
+  if(decoded.status==="absent"){if(incoming)leaveShared();return;}
+  if(decoded.status==="invalid"){
+    leaveShared();error.hidden=false;
+    setText(error,"That adventure link is incomplete or from a different version. You can still build your own adventure.");
+    return;
+  }
+  error.hidden=true;sharedError.hidden=true;
+  incoming=decoded.adventure;showShared();
+}
+byId("play-shared").addEventListener("click",()=>{
+  const {seed,rules,choice,terrain,name}=incoming;
+  begin(seed,rules,choice,terrain,name,true);
+});
+function leaveShared(){
+  playing=false;cancelAnimationFrame(frameId);frameId=null;input.setEnabled(false);clearTime();
+  clearSharedHash();incoming=null;shared.hidden=true;game.hidden=true;creator.hidden=false;
+  sharedError.hidden=true;sharedRun=false;resume.hidden=true;
+  start.textContent="Play adventure";
+  setText(byId("launch-note"),"Happy with your adventure? Head to the Trailhead.");
+  byId("setup-title").focus({preventScroll:true});
+}
+byId("leave-shared").addEventListener("click",leaveShared);
+window.addEventListener("hashchange",receiveLink);
+receiveLink();
 document.addEventListener("visibilitychange",clearTime);
 window.addEventListener("blur",clearTime);
 function frame(now){

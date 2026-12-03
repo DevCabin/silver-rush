@@ -3,7 +3,7 @@
 
 **Status:** Working plan. The movement prototype, streamed Woodland, pre-play adventure workshop, silver-funded Wardrobe, five configurable Woodland critters, and four Woodland route families with hidden silver are playable.
 **Target:** A desktop adventure maker for Windows and macOS.
-**First playable milestone:** The Silver Hunt. **Current playtest:** Light the Lost Lantern, with a signpost or footprints as the family’s first clue choice.
+**First playable milestone:** The Silver Hunt. **Current playtest:** Make a named adventure in the workshop, send the link, and see whether another player can start unaided.
 
 ## 1. Product brief
 
@@ -29,7 +29,7 @@ The test of this idea is whether kids notice they can change how the game works.
 2. **Make it yours.** Change a hat or outfit color while seeing the hero. Preview the generated map and press **Reroll map** if you don't like it. Keep character and objective choices when rerolling. Include **Undo reroll** if it proves useful in testing.
 3. **Play.** See the hero from above and behind. Move, approach a silver-bearing boulder, and swing with one clear interaction. Silver pops out; a readable counter moves toward the goal. Offer **Replay** or **Edit adventure**. Editing pauses the run; the family can resume unchanged or start fresh with the draft. A dedicated finish screen is still future work.
 4. **Change a rule and try again.** Switch from one to three silver per swing, keep the map, and replay. Replay starts with fresh resources and progress; it does not generate a new map.
-5. **Save and reopen.** The saved adventure contains the chosen hero, world, and rules. Saving progress partway through a run is separate and out of scope for the first slice.
+5. **Share and replay.** Name the adventure and copy a link containing the hero, map seed, and rules. The recipient starts fresh without setup. A local saved-adventure shelf and saving progress mid-run are separate milestones.
 
 ## 4. Creator controls
 

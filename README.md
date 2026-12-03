@@ -1,5 +1,5 @@
 # Silver Rush
-## Checkpoint 12: Choose your terrain
+## Checkpoint 13: Made for you
 
 A small 3D browser prototype for a family adventure maker. The world builds nearby sections as you walk. The Silver Hunt can take place in Woodland, Snowy Mountain, or Beach. Play a short story mission or the original ten-silver hunt. This is a browser prototype, not a native desktop installer.
 
@@ -12,6 +12,10 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 
 4. Locked looks appear in their dropdowns with their prices. Open **Wardrobe upgrades** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The shop shows the actual hat or garment shape in each upgrade color. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal.
+
+### Share a game you made
+
+On the hosted site, configure an adventure and scroll to **Share your adventure**. Name it and click **Copy play link**. The next player opens the link and clicks **Play this adventure** without touching the workshop. The map, hero, clue, critters and mining rules travel with the link, but the score and progress start fresh. An outfit included in a shared game does not unlock its pieces in the recipient’s personal wardrobe. **Build your own** opens their own workshop.
 
 ### In the hunt
 

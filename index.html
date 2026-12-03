@@ -13,6 +13,18 @@
   <header class="masthead">
     <div><div class="eyebrow">ADVENTURE MAKER</div><h1>Silver Rush<span>.</span></h1></div>
   </header>
+  <section id="shared" class="creator shared-landing" aria-labelledby="shared-title" hidden>
+    <header class="setup-header">
+      <div class="eyebrow">MADE FOR YOU</div>
+      <h2 id="shared-title" tabindex="-1">A shared adventure</h2>
+      <p id="shared-about"></p>
+    </header>
+    <div class="setup-actions">
+      <button type="button" class="mine launch" id="play-shared">Play this adventure <span aria-hidden="true">→</span></button>
+      <button type="button" class="reset" id="leave-shared">Build your own</button>
+    </div>
+    <p id="shared-error" class="setup-error" role="alert" hidden></p>
+  </section>
   <section id="creator" class="creator" aria-labelledby="setup-title">
     <header class="setup-header">
       <div class="eyebrow">WOODLAND ADVENTURES</div>
@@ -100,6 +112,22 @@
             <label>Sneaky Raccoon <input type="number" name="raccoon" min="0" max="10" step="1" required value="1"></label>
           </div>
           <p>Choose 0–10 of each. All zeros make a peaceful hunt.</p>
+        </div>
+      </fieldset>
+      <fieldset class="setup-card share-card">
+        <legend>4. Share your adventure</legend>
+        <p>Send someone this exact hero, map, and set of rules. They start a fresh run.</p>
+        <div class="share-fields">
+          <label class="creator-field" for="adventure-name">Adventure name
+            <input id="adventure-name" maxlength="48" type="text" placeholder="Give it a name (optional)">
+          </label>
+          <button type="button" id="copy-adventure" class="reset">Copy play link</button>
+        </div>
+        <div id="share-result" hidden>
+          <label class="creator-field" for="adventure-url">Play link
+            <input id="adventure-url" type="text" readonly spellcheck="false">
+          </label>
+          <p id="share-status" role="status"></p>
         </div>
       </fieldset>
       <div class="launch-bar">

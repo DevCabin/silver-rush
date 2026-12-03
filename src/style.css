@@ -131,3 +131,14 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
   box-shadow:0 3px 25px #ffcf7270;color:#fff7da}
 .mission-complete p{margin:.3rem 0 .65rem}.mission-complete h3{font-size:clamp(1.35rem,4vw,2rem);margin:.2rem 0}
 @media(max-width:460px){.mission-choices{grid-template-columns:minmax(0,1fr)}.mission-postcard{width:85px;right:7px;top:7px}}
+
+/* Handoff is one small workshop card and a separate recipient screen. */
+.share-card{grid-column:1/-1}
+.share-fields{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin:8px 0}
+.share-fields .creator-field{flex:1 1 12rem}
+.share-card .creator-field{display:grid;gap:4px}
+.share-card input{min-height:44px;width:100%;box-sizing:border-box;padding:7px 11px;border:1px solid #799f90;border-radius:7px;background:#173637;color:#fff8d9;font:inherit}
+.share-card button,.shared-landing button{min-height:44px}
+.share-card #share-status{margin-top:5px;color:#ffe29b}
+.shared-landing{max-width:38rem}
+.shared-landing h2,.play-header h2{overflow-wrap:anywhere}
