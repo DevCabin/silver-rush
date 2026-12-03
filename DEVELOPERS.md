@@ -258,3 +258,24 @@ The picker uses the selected hat to show its compatible colors. Look normalizati
 constraint when restoring a saved outfit or reading a shared adventure, so a beanie tint cannot
 carry over to a different hat. The preview and game read the same resolved RGB value through
 `lookColors`. No purchase or wallet entry is involved, and the share format is unchanged.
+
+## Checkpoint 14: Follow the Runaway Chicks from the Workshop to the coop
+
+1. The Workshop selects `chicks` and a clue style. `adventure-link.js` serializes both
+   without changing existing links. This mission uses a fixed Woodland map and three chicks.
+2. `chick-rescue.js` chooses clear little hiding places off the trail and a pen at the
+   Trailhead. A fresh run starts with three `waiting` chicks. Merely being nearby changes a
+   chick to `following`; it never moves before that.
+3. Each simulation tick records a short queue of the player's recent positions. A following
+   chick targets a point on that trail. Spacing by distance keeps the procession behind the
+   player, rather than all three aiming straight at the hero around a bend.
+4. Walk into the gold ring by the coop. Followers walk into assigned spaces and only then
+   count as `home`. A chick stays there if you go back out. The last return triggers the
+   completion panel and sound. Replay recreates the chase-free rescue state.
+5. Ordinary wildlife is separate: `animals.js` sets a small deterministic wander target
+   around each animal's existing home, with pauses. The same collision and area boundaries
+   still apply; in other missions, the chase takes priority. `view.js` uses the resulting
+   movement flag to animate idle steps even when an animal isn't chasing.
+6. `mission-view.js` draws the chicks, selected clues and coop from that state. The game
+   never counts objects by inspecting the scene. Run `npm test` for a full simulated
+   walk down the trail and back plus the idle, safety, and share-link checks.

@@ -30,7 +30,7 @@ function moveLeg(run,axis,amount,plan,blockers){
   const point={x:run.x,z:run.z,[axis]:next};
   if(!blockers.some(o=>distance(point,o)<o.radius+HERO_RADIUS))run[axis]=next;
 }
-export function step(run,input,dt,plan,blockers,ores,animals=[]){
+export function step(run,input,dt,plan,blockers,ores,animals=[],peaceful=false){
   const {x=0,z=0,use=false}=input;
   run.effect=null;
   run.healed=0;
@@ -71,7 +71,7 @@ export function step(run,input,dt,plan,blockers,ores,animals=[]){
       run.result=run.silver>=plan.goal?"done":left?"hit":"depleted";
     }
   }
-  updateAnimals(run,animals,dt,blockers,plan.spawn);
+  updateAnimals(run,animals,dt,blockers,plan.spawn,plan.bounds,peaceful);
   for(const [id,drop] of run.heartDrops){
     drop.delay=Math.max(0,drop.delay-dt);
     if(drop.delay>0||run.hearts>=HEARTS||distance(run,drop)>.77)continue;

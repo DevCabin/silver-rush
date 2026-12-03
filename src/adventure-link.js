@@ -1,5 +1,6 @@
 import {adventureRules,CRITTER_KINDS,CRITTER_MAX,SILVER_YIELDS} from "./rules.js";
 import {CATALOG,SLOTS,normalizeLook} from "./wardrobe.js";
+import {CHICKS_SEED,CHICKS_TITLE} from "./chick-rescue.js";
 import {terrainTheme} from "./terrain.js";
 import {adventureChoice,CLASSIC_TITLE,LANTERN_TITLE,LANTERN_SEED} from "./mission.js";
 
@@ -15,10 +16,11 @@ export function adventureName(value){
 
 export function makeAdventure({name,seed,rules,choice,terrain}){
   const selected=adventureChoice(choice?.id,choice?.clue);
-  const story=selected.id==="lantern";
+  const story=selected.id!=="classic";
+  const storySeed=selected.id==="chicks"?CHICKS_SEED:LANTERN_SEED;
   return Object.freeze({
-    name:adventureName(name)||(story?LANTERN_TITLE:CLASSIC_TITLE),
-    seed:story?LANTERN_SEED:seed>>>0,
+    name:adventureName(name)||(selected.id==="chicks"?CHICKS_TITLE:story?LANTERN_TITLE:CLASSIC_TITLE),
+    seed:story?storySeed:seed>>>0,
     rules:adventureRules(rules),choice:selected,terrain:story?"woodland":terrainTheme(terrain),
   });
 }
@@ -43,8 +45,8 @@ export function readAdventureHash(hash){
     const [version,name,seed,id,clue,terrain,...options]=data;
     if(version!==VERSION||typeof name!=="string"||!name||adventureName(name)!==name||
        !Number.isInteger(seed)||seed<0||seed>0xffffffff||
-       !["lantern","classic"].includes(id)||!["sign","tracks"].includes(clue)||
-       terrainTheme(terrain)!==terrain||(id==="lantern"&&(seed!==LANTERN_SEED||terrain!=="woodland")))throw Error();
+       !["lantern","classic","chicks"].includes(id)||!["sign","tracks"].includes(clue)||
+       terrainTheme(terrain)!==terrain||(id!=="classic"&&(seed!==(id==="chicks"?CHICKS_SEED:LANTERN_SEED)||terrain!=="woodland")))throw Error();
     const look=Object.fromEntries(SLOTS.map((slot,i)=>{
       if(!CATALOG[slot].some(o=>o.id===options[i]))throw Error();
       return [slot,options[i]];

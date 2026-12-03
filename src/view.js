@@ -1,7 +1,7 @@
 import {terrainProfile} from "./terrain.js";
 import {WORLD_BOUNDS} from "./world.js";
 import * as T from "three";
-import {makeLanternView} from "./mission-view.js";
+import {makeLanternView,makeChickView} from "./mission-view.js";
 import {framing,follow} from "./camera.js";
 import {remainingAt,SWING_TIME,HEART_DROP_DELAY} from "./sim.js";
 import {CATALOG,lookColors} from "./wardrobe.js";
@@ -364,7 +364,7 @@ export function createView(host){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
     recenter(){armed=false;},
-    reset(plan,mission,hasGoose){
+    reset(plan,mission,hasGoose,rescue){
       terrain=plan.terrain;
       const profile=terrainProfile(terrain),{layout,bounds}=plan;
       renderer.domElement.setAttribute("aria-label","3D "+profile.name+" terrain");
@@ -379,7 +379,7 @@ export function createView(host){
       land.scale.x=(bounds.maxX-bounds.minX+1.6)/width;
       surf.position.x=bounds.maxX;
       surf.visible=terrain==="beach";
-      storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):null;
+      storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):rescue?makeChickView(scene,rescue,mesh):null;
       armed=false;for(const i of loaded.keys())removeSection(i);
       turf.color.setHex(layout.ground);gladeColor.color.setHex(layout.patch);
       for(let i=0;i<leaf.length;i++)leaf[i].color.setHex(layout.leaf[i]);
@@ -393,7 +393,7 @@ export function createView(host){
     cam.position.set(focus.x,14,focus.z+13);
     cam.lookAt(focus.x,0,focus.z);
     hero.dressHero(run.rules);
-    hero.pick.visible=run.tool==="pickaxe";hero.sword.visible=run.tool==="sword";
+    hero.pick.visible=!run.rescue&&run.tool==="pickaxe";hero.sword.visible=!run.rescue&&run.tool==="sword";
     hero.g.position.set(run.x,0,run.z);hero.g.rotation.y=run.heading;
     const stride=run.walking?Math.sin(phase*14)*.09:0;
     hero.legs[0].position.z=.05+stride;hero.legs[1].position.z=.05-stride;
@@ -421,8 +421,8 @@ export function createView(host){
       model.root.visible=a.hp>0||a.flash>0;
       model.root.position.set(a.x,0,a.z);model.root.rotation.y=a.heading;
       model.body.visible=a.hp>0;
-      model.body.position.y=a.alert?Math.abs(Math.sin(phase*15))*.09:0;
-      model.feet.forEach((f,j)=>{f.position.z=model.baseZ[j]+(a.alert?Math.sin(phase*16+j*Math.PI)*.065:0);});
+      model.body.position.y=a.moving?Math.abs(Math.sin(phase*(a.alert?15:8)))*(a.alert?.09:.038):0;
+      model.feet.forEach((f,j)=>{f.position.z=model.baseZ[j]+(a.moving?Math.sin(phase*(a.alert?16:8)+j*Math.PI)*(a.alert?.065:.043):0);});
       model.puff.visible=a.hp===0&&a.flash>0;
       model.puff.scale.setScalar(.28+(.26-a.flash)*1.4);
     }

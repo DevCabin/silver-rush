@@ -36,9 +36,9 @@
         <legend>Start here: Your mission</legend>
         <div class="mission-choices">
           <label class="creator-field" for="mission-choice">Adventure
-            <select id="mission-choice" name="mission"><option value="lantern">Light the Lost Lantern</option><option value="classic">The Silver Hunt</option></select>
+            <select id="mission-choice" name="mission"><option value="lantern">Light the Lost Lantern</option><option value="classic">The Silver Hunt</option><option value="chicks">The Runaway Chicks</option></select>
           </label>
-          <label class="creator-field" id="clue-field" for="mission-clue">How do they find the grove?
+          <label class="creator-field" id="clue-field" for="mission-clue">Which clues should players follow?
             <select id="mission-clue" name="clue"><option value="sign">Clue in plain sight</option><option value="tracks">Follow the tracks</option></select>
           </label>
         </div>
@@ -101,7 +101,7 @@
       <fieldset class="setup-card rules-card">
         <legend>3. Your rules</legend>
         <p class="goal-line"><strong>Goal:</strong> <span id="setup-goal">Find the lens, mine 4 silver, and light the beacon.</span></p>
-        <div class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option><option value="5">Up to 5 silver</option><option value="10">Up to 10 silver</option></select><small>Earn up to this amount from one boulder. At 5 or 10, the trail-side boulder in the final district holds a full swing.</small></div>
+        <div id="mining-rule" class="creator-field"><label for="creator-yield">Silver per swing</label><select id="creator-yield" name="yield"><option value="1">1 silver</option><option value="3">Up to 3 silver</option><option value="5">Up to 5 silver</option><option value="10">Up to 10 silver</option></select><small>Earn up to this amount from one boulder. At 5 or 10, the trail-side boulder in the final district holds a full swing.</small></div>
         <div class="critter-picker" role="group" aria-labelledby="critter-label">
           <strong id="critter-label">Critters per level</strong>
           <div class="critter-grid">
@@ -111,7 +111,7 @@
             <label>Silly Goose <input type="number" name="goose" min="0" max="10" step="1" required value="1"></label>
             <label>Sneaky Raccoon <input type="number" name="raccoon" min="0" max="10" step="1" required value="1"></label>
           </div>
-          <p>Choose 0–10 of each. All zeros make a peaceful hunt.</p>
+          <p id="critter-note">Choose 0–10 of each. All zeros make a peaceful hunt.</p>
         </div>
       </fieldset>
       <fieldset class="setup-card share-card">
@@ -170,7 +170,7 @@
       <div id="mission-complete" class="mission-complete" hidden>
         <p class="eyebrow">ADVENTURE COMPLETE</p>
         <h3 id="finish-title" tabindex="-1">The beacon is lit!</h3>
-        <p>You brought the Woodland trail back to life.</p>
+        <p id="finish-detail">You brought the Woodland trail back to life.</p>
         <button id="remix" class="mine" type="button">Remix adventure</button>
       </div>
       <div id="feedback" class="feedback" role="status" aria-live="polite">Follow the trail, then search the woods for hidden silver.</div>
@@ -180,7 +180,7 @@
         <button type="button" data-tool="pickaxe" aria-pressed="true"><kbd>1</kbd> Pickaxe</button>
         <button type="button" data-tool="sword" aria-pressed="false"><kbd>2</kbd> Toy sword</button>
       </div>
-      <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span><kbd>E</kbd> / <kbd>Space</kbd> Use tool</span></div>
+      <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span id="tool-keys"><kbd>E</kbd> / <kbd>Space</kbd> Use tool</span></div>
       <button type="button" id="mine" class="mine">Mine · E</button>
       <div class="dpad" aria-label="Touch movement controls">
         <button type="button" data-dir="up" aria-label="Walk up">↑</button>

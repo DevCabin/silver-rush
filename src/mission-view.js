@@ -68,3 +68,56 @@ export function makeLanternView(scene,mission,mesh,hasGoose){
     dispose(){scene.remove(root);glass.dispose();aura.dispose();light.dispose();}
   };
 }
+
+export function makeChickView(scene,mission,mesh){
+  const root=new T.Group(),coop=new T.Group();
+  root.add(coop);scene.add(root);
+  const feather=pigment(0xffd24d),beak=pigment(0xff813b),eye=pigment(0x2a2225);
+  const paint=pigment(0xc56746),roof=pigment(0x75425a),marker=pigment(0xffe48f);
+  const owned=[feather,beak,eye,paint,roof,marker];
+  coop.position.set(mission.coop.x,0,mission.coop.z);
+  const edge=mesh(coop,ring,marker,0,.09,0,mission.coop.radius);
+  edge.rotation.x=-Math.PI/2;edge.castShadow=false;
+  // The little house sits beyond the circle so the hero can walk into it.
+  mesh(coop,box,paint,2.45,.58,-.35,1.65,1.0,1.05);
+  const roofGeo=new T.ConeGeometry(1.21,.66,4);
+  mesh(coop,roofGeo,roof,2.45,1.28,-.35,1,.88,.85).rotation.y=Math.PI/4;
+  mesh(coop,box,eye,2.45,.43,.195,.40,.57,.04);
+  for(const x of [1.41,3.49])mesh(coop,box,trim,x,.32,.31,.13,.62,.14);
+
+  const models=mission.chicks.map(chick=>{
+    const body=new T.Group(),clue=new T.Group();root.add(body,clue);
+    mesh(body,ball,feather,0,.32,0,.31,.30,.34);
+    mesh(body,ball,feather,0,.61,.13,.23);
+    mesh(body,ball,beak,0,.55,.35,.10,.066,.12);
+    for(const x of [-.099,.099])mesh(body,ball,eye,x,.66,.31,.039);
+    for(const x of [-.15,.15])mesh(body,ball,beak,x,.09,.15,.086,.045,.12);
+    const {x,z,side}=chick.clue;
+    if(mission.clue==="sign"){
+      clue.position.set(x+side*.7,0,z);
+      mesh(clue,box,wood,0,.39,0,.10,.74,.10);
+      mesh(clue,box,trim,0,.77,0,.65,.31,.12);
+      mesh(clue,ball,marker,side*.19,.79,.075,.12);
+      const arrow=mesh(clue,tube,marker,side*.37,.77,0,.16,.25,.12);
+      arrow.rotation.z=-side*Math.PI/2;
+    }else{
+      for(let i=0;i<5;i++){
+        const f=(i+1)/6,m=mesh(clue,ball,track,x+(chick.x-x)*f,.105,z+(i%2?.20:-.20),.12,.03,.09);
+        m.castShadow=false;
+      }
+    }
+    return {body,clue};
+  });
+  return {
+    draw(run,_dt,phase){
+      for(const [i,chick] of run.rescue.chicks.entries()){
+        const model=models[i];
+        model.body.position.set(chick.x,chick.moving?Math.abs(Math.sin(phase*14+i))*.09:0,chick.z);
+        model.body.rotation.y=chick.heading;
+        model.clue.visible=chick.state==="waiting";
+      }
+      edge.scale.setScalar(mission.coop.radius*(run.rescue.complete?1+.07*Math.sin(phase*5):1));
+    },
+    dispose(){scene.remove(root);roofGeo.dispose();owned.forEach(m=>m.dispose());}
+  };
+}

@@ -94,3 +94,11 @@ Technical checks should also cover the same seed and saved layout, invalid gener
 Manual terrain painting, crafting trees, multiplayer networking, public sharing, cloud saves, user scripting, marketplaces, monetization, and a large asset catalog. Those can wait until the create → play → change → replay loop works well. Simultaneous local co-op is also deferred unless family testing shows it is essential.
 
 **First build decision:** Start with the small movement-and-camera checkpoint, using The Silver Hunt as the end-to-end target. Keep the camera recommendation provisional until it feels good in motion.
+
+### Checkpoint 14: The Runaway Chicks
+
+Ship the first Woodland rescue with three chicks, signs or footprints, and a marked
+Trailhead coop. Keep the chicks stationary before discovery, then have them follow the
+player and count as safe only after they reach the pen. Preserve safe, peaceful wildlife
+in this mission and add idle wander to the other missions without changing pursuit rules.
+Consider a three-or-five choice after a family playtest.

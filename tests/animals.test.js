@@ -112,3 +112,24 @@ test('full health leaves the heart available, and a bump on half a heart retreat
   assert.equal(run.silver,2);
   assert.equal(run.heartDrops.size,1);
 });
+
+test("idle animals mill and pause near their homes without crossing into the Trailhead",()=>{
+  const {run,animal}=fixture('chicken');
+  let steps=0,pauses=0;
+  for(let i=0;i<1400;i++){
+    updateAnimals(run,[animal],STEP,[],plan.spawn,plan.bounds);
+    if(animal.moving)steps++;else pauses++;
+    assert.ok(Math.hypot(animal.x-animal.homeX,animal.z-animal.homeZ)<1.5);
+    assert.ok(animal.z<7);
+    assert.equal(animal.alert,false);
+  }
+  assert.ok(steps>0&&pauses>0);
+});
+test("wildlife can wander close to the player in the chick mission without chasing or hurting them",()=>{
+  const {run,animal}=fixture('bear');
+  run.x=animal.x;run.z=animal.z;
+  for(let i=0;i<480;i++)updateAnimals(run,[animal],STEP,[],plan.spawn,plan.bounds,true);
+  assert.equal(run.hearts,HEARTS);
+  assert.equal(animal.alert,false);
+  assert.ok(Math.hypot(animal.x-animal.homeX,animal.z-animal.homeZ)>.15);
+});

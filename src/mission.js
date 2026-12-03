@@ -8,7 +8,7 @@ const range=1.98;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 export function adventureChoice(mission,clue){
-  return Object.freeze({id:mission==="lantern"?"lantern":"classic",clue:clue==="tracks"?"tracks":"sign"});
+  return Object.freeze({id:["lantern","chicks"].includes(mission)?mission:"classic",clue:clue==="tracks"?"tracks":"sign"});
 }
 
 // Authored beats on a fixed seed. Only use the known-good map in this playtest.

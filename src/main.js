@@ -9,6 +9,7 @@ import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
 import {adventureRules,CRITTER_KINDS} from "./rules.js";
 import {LANTERN_SEED,LANTERN_TITLE,CLASSIC_TITLE,REPAIR_SILVER,adventureChoice,lanternMission,storySection,nearbyStory,useStory,lanternDirection} from "./mission.js";
+import {CHICKS_SEED,CHICKS_TITLE,chickMission,startRescue,updateRescue,rescueDirection} from "./chick-rescue.js";
 import {ANIMALS,HEARTS,SWORD_REACH,loadAnimals,nearbyAnimal} from "./animals.js";
 
 const feedback=document.querySelector("#feedback"),score=document.querySelector("#score");
@@ -24,10 +25,13 @@ const game=document.querySelector("#game"), start=document.querySelector("#start
 const resume=document.querySelector("#resume"), error=document.querySelector("#error");
 const terrainInput=document.querySelector("#terrain-choice"),terrainNote=document.querySelector("#terrain-note");
 const choiceInput=document.querySelector("#mission-choice"),clueInput=document.querySelector("#mission-clue");
+const hotbarPanel=document.querySelector(".hotbar"),toolKeys=document.querySelector("#tool-keys");
 const complete=document.querySelector("#mission-complete"),postcard=document.querySelector("#mission-postcard");
 const title=document.querySelector("#play-title"),goalText=document.querySelector("#active-goal"),lensStatus=document.querySelector("#lens-status");
-let classicTerrain="woodland",draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission;
+let classicTerrain="woodland",draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission,rescue;
 let storyNotice="",runName="",incoming=null,sharedRun=false;
+const finished=()=>Boolean(run?.lanternLit||run?.rescue?.complete);
+const storySeed=chosen=>chosen.id==="lantern"?LANTERN_SEED:chosen.id==="chicks"?CHICKS_SEED:null;
 const byId=id=>document.getElementById(id);
 const shared=byId("shared"),sharedTitle=byId("shared-title"),sharedError=byId("shared-error");
 const edit=byId("edit"),nameInput=byId("adventure-name"),shareResult=byId("share-result");
@@ -54,15 +58,17 @@ function syncSections(){
   ores=active.flatMap(s=>s.ores);
   blockers=[...active.flatMap(s=>s.trees),...ores];
   if(mission)blockers.push({...mission.beacon,radius:1.05});
+  if(rescue)blockers.push({x:rescue.coop.x+2.45,z:rescue.coop.z-.35,radius:.80});
   animals=loadAnimals(run,active.flatMap(s=>s.enemies));
   telemetry.textContent="Seed "+plan.seed+" · "+active.length+"/"+SECTION_COUNT+" sections nearby";
 }
 function setText(node,text){if(node.textContent!==text)node.textContent=text;}
 function paint(near){
   setText(district,terrainProfile(plan.terrain).name+" · "+districtAt(run.z,plan.terrain));
-  setText(score,mission?"Repair silver: "+Math.min(run.silver,REPAIR_SILVER)+" / "+REPAIR_SILVER:"Silver: "+run.silver+" / "+plan.goal);
-  lensStatus.hidden=!mission;
+  setText(score,rescue?"Chicks home: "+run.rescue.home+" / "+run.rescue.chicks.length:mission?"Repair silver: "+Math.min(run.silver,REPAIR_SILVER)+" / "+REPAIR_SILVER:"Silver: "+run.silver+" / "+plan.goal);
+  lensStatus.hidden=!mission&&!rescue;
   if(mission)setText(lensStatus,run.lensFound?"Lens: found":"Lens: missing");
+  if(rescue)setText(lensStatus,"Following: "+(run.rescue.found-run.rescue.home));
   postcard.hidden=!mission||run.z<7||run.lanternLit;
   heartIcons.forEach((icon,i)=>{
     const fill=run.hearts>=i+1?"full":run.hearts>i?"half":"empty";
@@ -85,7 +91,8 @@ function paint(near){
     (animal && Math.hypot(run.x-animal.x,run.z-animal.z)<=SWORD_REACH?"Press E or Shoo to swing your toy sword.":"Toy sword equipped. Press 1 for the pickaxe."):
     near&&remainingAt(run,near)>0?"Press E or Mine to gather silver.":
     near?messages.empty:"Follow the trail, then search off the trail for hidden silver.";
-  if(mission){
+  if(rescue)setText(feedback,storyNotice&&notice>0?storyNotice:rescueDirection(run.rescue,rescue,run));
+  else if(mission){
     const storyHint=target==="lens"?"Press E or Pick up lens to take the missing lens.":
       target==="beacon"?(run.lensFound&&run.silver>=REPAIR_SILVER?"Press E or Light beacon to restore it.":"Press E or Check beacon to see what it needs."):
       near&&remainingAt(run,near)>0&&run.tool==="pickaxe"&&run.silver<REPAIR_SILVER?
@@ -102,8 +109,8 @@ function paint(near){
   setText(mine,target==="lens"?"Pick up lens · E":target==="beacon"?
     (run.lensFound&&run.silver>=REPAIR_SILVER?"Light beacon · E":"Check beacon · E"):
     run.tool==="sword"?"Shoo · E":"Mine · E");
-  mine.disabled=run.lanternLit;
-  feedback.hidden=run.lanternLit;
+  mine.disabled=finished();
+  feedback.hidden=finished();
 }
 function clearTime(){carry=0;last=performance.now();queued=false;feet.reset();}
 function showGame(){
@@ -118,16 +125,16 @@ function showSetup(){
   playing=false;cancelAnimationFrame(frameId);frameId=null;
   input.setEnabled(false);clearTime();
   game.hidden=true;creator.hidden=false;
-  resume.hidden=run.lanternLit;
-  document.querySelector("#launch-note").textContent=run.lanternLit?
+  resume.hidden=finished();
+  document.querySelector("#launch-note").textContent=finished()?
     "Change the clue or critters and give someone else a turn.":"Start a fresh run with these choices, or resume without applying them.";
   start.textContent="Start new run";
   document.querySelector("#setup-title").focus({preventScroll:true});window.scrollTo(0,0);
 }
 function draftChoice(){return adventureChoice(choiceInput.value,clueInput.value);}
-const selectedTerrain=chosen=>chosen.id==="lantern"?"woodland":classicTerrain;
+const selectedTerrain=chosen=>chosen.id==="classic"?classicTerrain:"woodland";
 function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerrain(chosen),name=adventureName(nameInput.value),fromLink=false){
-  const next=makePlan(chosen.id==="lantern"?LANTERN_SEED:seed,rules.critters,rules.silverPerSwing,terrain);
+  const next=makePlan(storySeed(chosen)??seed,rules.critters,rules.silverPerSwing,terrain);
   if(!view){
     // The canvas needs a measured host, but setup should stay usable without WebGL.
     game.hidden=false;
@@ -144,13 +151,17 @@ function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerr
   runName=name;sharedRun=fromLink;
   setText(edit,fromLink?"Back to adventure":"Edit adventure");
   byId("remix").textContent=fromLink?"Back to adventure":"Remix adventure";
-  plan=next;choice=chosen;mission=lanternMission(plan,choice);
+  plan=next;choice=chosen;mission=lanternMission(plan,choice);rescue=chickMission(plan,choice);
   stream=createStreamer(plan,(p,i)=>storySection(generateSection(p,i),mission,p.critters));
   run=startRun(plan,rules);
+  run.rescue=startRescue(rescue,run);
+  hearts.hidden=hotbarPanel.hidden=toolKeys.hidden=mine.hidden=Boolean(rescue);
   complete.hidden=true;storyNotice="";notice=0;active=[];
-  setText(title,runName||(mission?LANTERN_TITLE:CLASSIC_TITLE));
-  setText(goalText,mission?"Restore the beacon":"Gather 10 silver");
-  view.reset(plan,mission,plan.critters.goose>0);
+  setText(title,runName||(rescue?CHICKS_TITLE:mission?LANTERN_TITLE:CLASSIC_TITLE));
+  setText(goalText,rescue?"Bring the chicks to the Trailhead coop":mission?"Restore the beacon":"Gather 10 silver");
+  setText(byId("finish-title"),rescue?"All three chicks are safe!":"The beacon is lit!");
+  setText(byId("finish-detail"),rescue?"You brought every chick back to the Trailhead coop.":"You brought the Woodland trail back to life.");
+  view.reset(plan,mission,plan.critters.goose>0,rescue);
   syncSections();paint(null);paintApplied();
   if(!playing)showGame();
   else{input.setEnabled(true);clearTime();}
@@ -163,13 +174,13 @@ function draftRules(){
 }
 function paintMap(){
   // Use the same lightweight plan as play; stashes are intentionally not shown.
-  const choice=draftChoice(),lantern=choice.id==="lantern",terrain=selectedTerrain(choice);
+  const choice=draftChoice(),lantern=choice.id==="lantern",chicks=choice.id==="chicks",story=lantern||chicks,terrain=selectedTerrain(choice);
   const profile=terrainProfile(terrain);
-  const map=makePlan(lantern?LANTERN_SEED:draftSeed,undefined,1,terrain);
+  const map=makePlan(storySeed(choice)??draftSeed,undefined,1,terrain);
   const {minX,maxX,minZ,maxZ}=WORLD_BOUNDS;
   terrainInput.value=terrain;
-  terrainInput.disabled=lantern;
-  setText(terrainNote,lantern?"Choose The Silver Hunt to change terrain.":"Each terrain has its own routes. Reroll for a different map.");
+  terrainInput.disabled=story;
+  setText(terrainNote,story?"Choose The Silver Hunt to change terrain.":"Each terrain has its own routes. Reroll for a different map.");
   const sx=176/(maxX-minX),sy=93/(maxZ-minZ);
   const x=n=>12+sx*(n-minX),y=n=>6+sy*(n-minZ);
   const points=map.routes.flat().map(([wx,wz])=>[x(wx),y(wz)].join(" "));
@@ -191,18 +202,20 @@ function paintMap(){
   spawn.setAttribute("cx",x(map.spawn.x));spawn.setAttribute("cy",y(map.spawn.z));
   setText(document.querySelector("#layout-name"),map.layout.name);
   setText(document.querySelector("#seed-label"),"Map "+map.seed);
-  reroll.hidden=lantern;
-  document.querySelector("#clue-field").hidden=!lantern;
-  document.querySelector("#mission-map-note").hidden=!lantern;
-  setText(document.querySelector("#mission-brief"),lantern?
+  reroll.hidden=story;
+  byId("mining-rule").hidden=chicks;
+  setText(byId("critter-note"),chicks?"Choose 0–10 of each friendly animal. The three rescue chicks are separate.":"Choose 0–10 of each. All zeros make a peaceful hunt.");
+  document.querySelector("#clue-field").hidden=!story;
+  document.querySelector("#mission-map-note").hidden=!story;
+  setText(document.querySelector("#mission-brief"),chicks?"Three little chicks wandered off. Follow the clues and guide them into the marked Trailhead coop. Wildlife here is friendly.":lantern?
     "The ridge beacon has gone dark. Find its missing lens and mine four silver to get it shining again.":
     "Explore "+profile.name+" and gather ten silver. There’s a hidden boulder in each mining district.");
-  setText(document.querySelector("#setup-goal"),lantern?"Find the lens, mine 4 silver, and light the beacon.":"Gather 10 silver.");
+  setText(document.querySelector("#setup-goal"),chicks?"Find 3 chicks and bring them home.":lantern?"Find the lens, mine 4 silver, and light the beacon.":"Gather 10 silver.");
 
 }
 function paintApplied(){
   setText(document.querySelector("#active-layout"),plan.layout.name);
-  setText(applied,"Active rule: up to "+run.rules.silverPerSwing+" silver per swing");
+  setText(applied,rescue?"Wildlife will wander, but won’t chase you.":"Active rule: up to "+run.rules.silverPerSwing+" silver per swing");
   const count=Object.values(plan.critters).reduce((total,n)=>total+n,0);
   setText(critterCount,count===0?"Critters this run: none":"Critters this run: "+count);
 }
@@ -256,7 +269,7 @@ function showShared(){
   game.hidden=true;creator.hidden=true;shared.hidden=false;
   const {name,seed,rules,choice,terrain}=incoming;
   const layout=makePlan(seed,rules.critters,rules.silverPerSwing,terrain).layout.name;
-  const goal=choice.id==="lantern"?"Find the lens, mine four silver, and light the beacon.":"Gather ten silver.";
+  const goal=choice.id==="chicks"?"Find three chicks and bring them back to the Trailhead coop.":choice.id==="lantern"?"Find the lens, mine four silver, and light the beacon.":"Gather ten silver.";
   setText(sharedTitle,name);
   setText(byId("shared-about"),terrainProfile(terrain).name+" · "+layout+". "+goal);
   sharedTitle.focus({preventScroll:true});window.scrollTo(0,0);
@@ -295,7 +308,7 @@ function frame(now){
   const state=input.sample();
   queued ||= state.use;
   if(state.tool)run.tool=state.tool;
-  while(carry>=STEP&&!run.lanternLit){
+  while(carry>=STEP&&!finished()){
     // One tap belongs to one tick even when the frame needs several ticks.
     const action=queued;
     queued=false;
@@ -315,7 +328,20 @@ function frame(now){
         !run.lensFound?"its missing lens.":(REPAIR_SILVER-run.silver)+" more silver.");
       notice=2.3;
     }
-    step(run,{...state,use:action&&!story},STEP,plan,blockers,ores,animals);
+    step(run,{...state,use:action&&!story&&!rescue},STEP,plan,blockers,ores,animals,Boolean(rescue));
+    if(rescue){
+      const result=updateRescue(run.rescue,rescue,run,STEP);
+      if(result==="chick"||result==="coop"){
+        sounds.play(result);
+        storyNotice=result==="chick"?"A chick joined you! "+rescueDirection(run.rescue,rescue,run):"A chick is safely back in the coop!";
+        notice=2.2;
+      }
+      if(result==="rescued"){
+        run.walking=false;input.setEnabled(false);sounds.play("lit");
+        complete.hidden=false;byId("finish-title").focus({preventScroll:true});
+        break;
+      }
+    }
     if(run.effect)sounds.play(run.effect);
     if(run.healed)sounds.play("heart");
     if(run.silver>beforeSilver)wardrobe.earn(run.silver-beforeSilver);
@@ -326,7 +352,7 @@ function frame(now){
     }else if(feet.moved(Math.hypot(run.x-beforeX,run.z-beforeZ)))sounds.play("step");
     carry-=STEP;
   }
-  if(run.lanternLit)carry=0;
+  if(finished())carry=0;
   syncSections();
   notice=Math.max(0,notice-dt);
   const near=nearestOre(run,ores);

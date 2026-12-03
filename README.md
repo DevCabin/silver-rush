@@ -50,3 +50,11 @@ On Windows PowerShell, use `npm.cmd` in place of `npm` if PowerShell blocks the 
 Import [DevCabin/silver-rush](https://github.com/DevCabin/silver-rush) as a Vercel project. Keep the repository root, Vite preset, and production branch `main`. The checked-in `vercel.json` pins `npm ci`, `npm run build`, and the `dist/` output. No environment variables or backend are needed. Once Git is connected, commits to `main` update the production playtest. Open the deployment and verify **Build your adventure → Play adventure → Edit adventure**.
 
 Read [DEVELOPERS.md](DEVELOPERS.md) for the walkthrough and [PLAN.md](PLAN.md) for what comes after this checkpoint.
+
+### The Runaway Chicks
+
+Choose this mission in the Workshop for a peaceful Woodland adventure. Three little chicks
+wait beside the trail. Pick yellow signs or footprints as clues, walk close to each chick,
+and lead them into the marked coop area at the Trailhead. The nearby wildlife will mill
+about, but won't chase you in this mission. Other adventures keep their existing chase behavior.
+Share and Replay both start a fresh rescue.

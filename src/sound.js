@@ -74,6 +74,8 @@ export function createSound(button){
       tone(1230,910,t,.105,.16,"triangle");tone(1860,1650,t+.016,.14,.08);
     }
     if(kind==="heart"){tone(520,720,t,.095,.12);tone(880,980,t+.07,.15,.09);}
+    if(kind==="chick"){tone(950,1370,t,.085,.11);tone(1160,1480,t+.087,.095,.09);}
+    if(kind==="coop")tone(640,790,t,.15,.11,"triangle");
     if(kind==="lens"){tone(720,980,t,.09,.14);tone(1180,1180,t+.08,.14,.09);}
     if(kind==="lit"){
       rustle(t,.05,1040,.13);
