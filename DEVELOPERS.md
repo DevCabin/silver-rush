@@ -295,3 +295,11 @@ carry over to a different hat. The preview and game read the same resolved RGB v
   rescue links still open as Woodland with three chicks. Bad version 2 counts are rejected.
 - Tests walk all thirty terrain/count rescue combinations in simulation, then check new
   lantern routes, backward compatibility, and malformed links.
+
+## Checkpoint 16: The Map Thief
+
+1. **Workshop.** `adventureChoice()` recognizes `map-thief`. `main.js` locks this mission to Beach but preserves the draft terrain for other stories. The clue selector reuses the existing serialized `sign` and `tracks` values, relabeled as pictures and riddles only in this mission.
+2. **Place the beats.** `mapThiefMission()` in `src/map-thief.js` starts from the same streamed Beach plan as play. It places a shell, a rope, and Clack along that trail, preferring positions with clear approaches. The log and buried chest are near spawn. Props are small and decorative; the existing tree and ore collision model still governs movement.
+3. **Move, then interact.** The usual input and fixed-step simulation move the hero. The mission uses peaceful wildlife and skips mining/combat actions. `useMapThief()` checks proximity and advances only the next scrap; the third reveals the X and only then can the player dig at the log. The workshop clues, map UI, and 3D props read the same mission progress instead of keeping separate counters.
+4. **Show and reward.** `src/map-thief-view.js` builds the boardwalk, landmarks, sideways footprints, crab, and treasure props and releases their materials/geometries on replay or story changes. The finish screen plays the hat gag (with reduced-motion support). Wardrobe grants the hat as a story reward, outside the paid shop, and saves it locally. Each completed hunt earns three silver once per run; replay starts a clean run.
+5. **Test the route.** `tests/map-thief.test.js` walks to every scrap and back to the X using the real simulation, checks premature and duplicate actions, and verifies shared Beach and clue settings plus the local unlock. Version-one and version-two links for the other adventures are still accepted. On mobile, use the same arrows and Pick up/Dig buttons; there's no hidden keyboard-only interaction.

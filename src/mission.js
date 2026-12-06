@@ -12,7 +12,7 @@ export const DEFAULT_CHICK_COUNT=3;
 export const MAX_CHICK_COUNT=10;
 
 export function adventureChoice(mission,clue,chickCount){
-  const id=["lantern","chicks"].includes(mission)?mission:"classic";
+  const id=["lantern","chicks","map-thief"].includes(mission)?mission:"classic";
   const choice={id,clue:clue==="tracks"?"tracks":"sign"};
   if(id==="chicks")choice.chickCount=Number.isInteger(chickCount)?Math.min(MAX_CHICK_COUNT,Math.max(1,chickCount)):DEFAULT_CHICK_COUNT;
   return Object.freeze(choice);

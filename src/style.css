@@ -35,7 +35,7 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .creator form p{margin:0;font-size:.8rem;color:#c4d7c8}
 #hero-preview{width:56px;height:56px;flex:none}
 #hero-preview .hat{display:none}
-#hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie,#hero-preview[data-hat=bucket] .bucket{display:block}
+#hero-preview[data-hat=explorer] .explorer,#hero-preview[data-hat=cap] .cap,#hero-preview[data-hat=beanie] .beanie,#hero-preview[data-hat=bucket] .bucket,#hero-preview[data-hat=crab] .crab{display:block}
 .preview-coat{fill:var(--preview-coat,#2ca99b)}
 #hero-preview .hat-fabric{fill:var(--preview-hat,#f3ab3a)}
 .preview-vest{display:none}
@@ -142,3 +142,20 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .share-card #share-status{margin-top:5px;color:#ffe29b}
 .shared-landing{max-width:38rem}
 .shared-landing h2,.play-header h2{overflow-wrap:anywhere}
+
+.treasure-map{position:absolute;top:12px;right:12px;width:min(132px,31%);padding:8px;border-radius:10px;background:#293747;color:#fff9df;text-align:center;border:1px solid #ead49b}
+.treasure-map strong:not(:empty){display:block;font-size:1.42rem;line-height:1;margin-bottom:5px}
+.treasure-map small{font-weight:700}
+#map-pieces{height:28px;display:flex;justify-content:center;gap:3px;margin:3px auto 5px;position:relative}
+#map-pieces i{width:23%;border:1px dashed #d1b67d;border-radius:3px;transform:rotate(-6deg);transition:transform .24s,background .18s}
+#map-pieces i:nth-child(2){transform:translateY(2px) rotate(6deg)}
+#map-pieces i.found{background:#f6d38c;border-color:#fbe5a9;box-shadow:inset 0 -5px #d5a568}
+.assembled #map-pieces{gap:0}
+.assembled #map-pieces i{transform:none;border-radius:0}
+.assembled #map-pieces::after{content:"×";color:#9e2823;position:absolute;top:-4px;font-size:1.6rem;font-weight:900}
+.crab-celebration{display:flex;justify-content:center;align-items:center;gap:18px;font-size:1.7rem;min-height:2.4rem}
+.crab-celebration span{display:inline-block;animation:clack-tries-hat 2.7s ease-in-out both}
+.crab-celebration b{display:inline-block;animation:hat-nudge 2.7s ease-in-out both}
+@keyframes clack-tries-hat{0%,20%{transform:translateX(-22px)}58%{transform:translate(21px,-6px)}78%,100%{transform:translateX(-15px)}}
+@keyframes hat-nudge{0%,50%,76%,100%{transform:rotate(0)}59%{transform:rotate(16deg)}}
+@media(prefers-reduced-motion:reduce){.crab-celebration span,.crab-celebration b{animation:none}#map-pieces i{transition:none}}

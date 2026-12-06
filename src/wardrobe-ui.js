@@ -1,4 +1,4 @@
-import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,loadWardrobe,saveWardrobe,earnSilver,unlockItem} from "./wardrobe.js";
+import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,loadWardrobe,saveWardrobe,earnSilver,unlockItem,grantStoryReward} from "./wardrobe.js";
 
 const cssColor=n=>"#"+n.toString(16).padStart(6,"0");
 const category={hat:"Hat",hatColor:"Hat color",outfit:"Clothing color",outfitType:"Clothing style"};
@@ -102,6 +102,10 @@ export function createWardrobeUI(editor,preview){
   refreshChoices();paintBalances();paintShop();
   return {
     look:()=>state.look,
+    reward(story,amount){
+      const next=grantStoryReward(earnSilver(state,amount),story);
+      update(next);refreshChoices();paintShop();
+    },
     earn(amount){
       const next=earnSilver(state,amount);
       if(next!==state){update(next);paintShop();}

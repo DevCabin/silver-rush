@@ -1,3 +1,4 @@
+import {makeMapThiefView} from "./map-thief-view.js";
 import {terrainProfile} from "./terrain.js";
 import {WORLD_BOUNDS} from "./world.js";
 import * as T from "three";
@@ -124,6 +125,12 @@ function makeHero(scene){
   mesh(hats.bucket,ball,hatPigment,0,1.215,0,.275,.145,.252);
   mesh(hats.bucket,ball,hatPigment,0,1.135,0,.365,.068,.339);
   mesh(hats.bucket,ball,mat.boots,0,1.182,0,.28,.037,.256);
+  mesh(hats.crab,ball,hatPigment,0,1.225,0,.335,.16,.27);
+  for(const side of [-1,1]){
+    mesh(hats.crab,ball,hatPigment,side*.35,1.235,.04,.16,.075,.08).rotation.z=side*.4;
+    mesh(hats.crab,ball,mat.cream,side*.115,1.36,.105,.069,.073,.06);
+    mesh(hats.crab,ball,mat.boots,side*.115,1.37,.15,.031,.039,.029);
+  }
   const vest=new T.Group();g.add(vest);
   const vestTrim=pigment(0xffe3a4);
   mesh(vest,block,vestTrim,0,.59,.251,.034,.30,.025);
@@ -364,7 +371,7 @@ export function createView(host){
       removed.forEach(s=>removeSection(s.i));added.forEach(addSection);
     },
     recenter(){armed=false;},
-    reset(plan,mission,hasGoose,rescue){
+    reset(plan,mission,hasGoose,rescue,treasure){
       terrain=plan.terrain;
       const profile=terrainProfile(terrain),{layout,bounds}=plan;
       renderer.domElement.setAttribute("aria-label","3D "+profile.name+" terrain");
@@ -379,7 +386,7 @@ export function createView(host){
       land.scale.x=(bounds.maxX-bounds.minX+1.6)/width;
       surf.position.x=bounds.maxX;
       surf.visible=terrain==="beach";
-      storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):rescue?makeChickView(scene,rescue,mesh):null;
+      storyView?.dispose();storyView=mission?makeLanternView(scene,mission,mesh,hasGoose):rescue?makeChickView(scene,rescue,mesh):treasure?makeMapThiefView(scene,treasure,mesh):null;
       armed=false;for(const i of loaded.keys())removeSection(i);
       turf.color.setHex(layout.ground);gladeColor.color.setHex(layout.patch);
       for(let i=0;i<leaf.length;i++)leaf[i].color.setHex(layout.leaf[i]);
@@ -392,8 +399,8 @@ export function createView(host){
     sun.position.set(focus.x-6,12,focus.z+5);
     cam.position.set(focus.x,14,focus.z+13);
     cam.lookAt(focus.x,0,focus.z);
-    hero.dressHero(run.rules);
-    hero.pick.visible=!run.rescue&&run.tool==="pickaxe";hero.sword.visible=!run.rescue&&run.tool==="sword";
+    hero.dressHero(run.treasure?.prizeLook??run.rules);
+    hero.pick.visible=!run.rescue&&!run.treasure&&run.tool==="pickaxe";hero.sword.visible=!run.rescue&&!run.treasure&&run.tool==="sword";
     hero.g.position.set(run.x,0,run.z);hero.g.rotation.y=run.heading;
     const stride=run.walking?Math.sin(phase*14)*.09:0;
     hero.legs[0].position.z=.05+stride;hero.legs[1].position.z=.05-stride;

@@ -58,3 +58,7 @@ or Beach. Set how many chicks to rescue (1–10, default 3). Pick signs or footp
 and lead them into the marked coop at the first district. The nearby wildlife will mill
 about, but won't chase you in this mission. Other adventures keep their existing chase behavior.
 Share and Replay both start a fresh rescue. Lost Lantern also supports all three terrains.
+
+### The Map Thief
+
+Captain Clack has torn the treasure map into three pieces. Pick **The Map Thief** in the Adventure Workshop, then choose **Picture clues** or **Riddles**. This mission uses a fixed Beach trail, with friendly wildlife and no timer or combat. Find the shell and rope landmarks, then follow the sideways tracks. Press **E**, **Space**, or **Pick up** close to a scrap; after the map reassembles, follow the red X and **Dig**. The reward is three wardrobe silver and Captain Clack's crab hat. The hat stays unlocked in that browser and can be worn in any adventure. A shared mission starts fresh with the sender's clue style; it doesn't carry anyone's rewards.

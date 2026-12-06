@@ -4,7 +4,8 @@ export const CATALOG=Object.freeze(Object.fromEntries(Object.entries({
     {id:"explorer",name:"Explorer",color:0xf3ab3a},
     {id:"cap",name:"Trail cap",color:0xe25864},
     {id:"beanie",name:"Beanie",color:0x875ccc},
-    {id:"bucket",name:"Bucket hat",color:0x2ab487,cost:10}
+    {id:"bucket",name:"Bucket hat",color:0x2ab487,cost:10},
+    {id:"crab",name:"Captain Clack’s crab hat",color:0xf36a47,reward:"map-thief"}
   ],
   hatColor:[
     {id:"original",name:"Original"},
@@ -33,9 +34,13 @@ const unlocks=Object.fromEntries(SLOTS.flatMap(slot=>CATALOG[slot].filter(option
 ])));
 export const SHOP=Object.freeze(Object.entries(unlocks)
   .map(([id,item])=>Object.freeze({...item,key:id})).sort((a,b)=>a.cost-b.cost));
+const storyRewards=Object.fromEntries(SLOTS.flatMap(slot=>CATALOG[slot].filter(option=>option.reward).map(option=>[
+  option.reward,{...option,slot,key:key(slot,option.id)}
+])));
+const rewardKeys=new Set(Object.values(storyRewards).map(option=>option.key));
 export const WALLET_KEY="silver-rush-wardrobe-v1";
 
-const isLocked=(slot,option,owned)=>Boolean(option.cost&&!owned.includes(key(slot,option.id)));
+const isLocked=(slot,option,owned)=>Boolean((option.cost||option.reward)&&!owned.includes(key(slot,option.id)));
 const fitsHat=(option,hat)=>!option.forHat||option.forHat===hat;
 export function availableOptions(slot,owned,hat){
   return CATALOG[slot].filter(option=>fitsHat(option,hat)&&!isLocked(slot,option,owned));
@@ -44,7 +49,7 @@ export function pickerOptions(slot,owned,hat){
   return CATALOG[slot].filter(option=>fitsHat(option,hat)).map(option=>{
     const locked=isLocked(slot,option,owned);
     return {id:option.id,disabled:locked,
-      label:locked?option.name+" · "+option.cost+" silver · Locked":option.name};
+      label:locked?option.name+(option.reward?" · Complete The Map Thief":(" · "+option.cost+" silver · Locked")):option.name};
   });
 }
 export function normalizeLook(raw,owned=null){
@@ -61,7 +66,7 @@ export function lookColors(look){
 }
 export function normalizeWardrobe(raw){
   const balance=Number.isSafeInteger(raw?.balance)&&raw.balance>=0?raw.balance:0;
-  const owned=Array.isArray(raw?.owned)?[...new Set(raw.owned.filter(id=>typeof id==="string"&&Object.hasOwn(unlocks,id)))]:[];
+  const owned=Array.isArray(raw?.owned)?[...new Set(raw.owned.filter(id=>typeof id==="string"&&(Object.hasOwn(unlocks,id)||rewardKeys.has(id))))]:[];
   return {balance,owned,look:normalizeLook(raw?.look,owned)};
 }
 export function earnSilver(state,amount){
@@ -77,6 +82,11 @@ export function unlockItem(state,id){
 export function loadWardrobe(storage){
   try{return normalizeWardrobe(JSON.parse(storage.getItem(WALLET_KEY)));}
   catch{return normalizeWardrobe(null);}
+}
+export function grantStoryReward(state,story){
+  const reward=Object.hasOwn(storyRewards,story)?storyRewards[story]:null;
+  if(!reward||state.owned.includes(reward.key))return state;
+  return {...state,owned:[...state.owned,reward.key]};
 }
 export function saveWardrobe(storage,state){
   try{storage.setItem(WALLET_KEY,JSON.stringify(state));return true;}

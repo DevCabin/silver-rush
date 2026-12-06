@@ -36,7 +36,7 @@
         <legend>Start here: Your mission</legend>
         <div class="mission-choices">
           <label class="creator-field" for="mission-choice">Adventure
-            <select id="mission-choice" name="mission"><option value="lantern">Light the Lost Lantern</option><option value="classic">The Silver Hunt</option><option value="chicks">The Runaway Chicks</option></select>
+            <select id="mission-choice" name="mission"><option value="lantern">Light the Lost Lantern</option><option value="classic">The Silver Hunt</option><option value="chicks">The Runaway Chicks</option><option value="map-thief">The Map Thief</option></select>
           </label>
           <label class="creator-field" id="clue-field" for="mission-clue">Which clues should players follow?
             <select id="mission-clue" name="clue"><option value="sign">Clue in plain sight</option><option value="tracks">Follow the tracks</option></select>
@@ -62,6 +62,9 @@
             <circle class="hat beanie" cx="32" cy="11" r="4" fill="#ffd49b"/>
             <path class="hat hat-fabric bucket" d="M22 24l3-11h14l3 11 5 6H17z" fill="#2ab487"/>
             <path class="hat bucket" d="M22 24h20" stroke="#513a48" stroke-width="2"/>
+            <path class="hat hat-fabric crab" d="M16 24c0-3 3-5 6-4 1-5 5-7 10-7s9 2 10 7c3-1 6 1 6 4s-4 4-7 3v3H23v-3c-3 1-7 0-7-3z"/>
+            <circle class="hat crab" cx="28" cy="18" r="2" fill="#fff4ce"/>
+            <circle class="hat crab" cx="36" cy="18" r="2" fill="#fff4ce"/>
           </svg>
           <div class="creator-field"><label for="creator-hat">Hat</label><select id="creator-hat" name="hat" aria-describedby="wardrobe-picker-hint"></select></div>
           <div class="creator-field"><label for="creator-hatColor">Hat color</label><select id="creator-hatColor" name="hatColor" aria-describedby="wardrobe-picker-hint"></select></div>
@@ -170,9 +173,15 @@
         </svg>
         <b id="postcard-district">Silver Ridge</b><small>The beacon is dark.</small>
       </aside>
+      <aside id="treasure-map" class="treasure-map" hidden aria-label="Treasure map">
+        <strong id="map-clue-icon" aria-hidden="true"></strong>
+        <div id="map-pieces" aria-hidden="true"><i></i><i></i><i></i></div>
+        <small id="map-status">0 of 3 map pieces</small>
+      </aside>
       <div id="mission-complete" class="mission-complete" hidden>
         <p class="eyebrow">ADVENTURE COMPLETE</p>
         <h3 id="finish-title" tabindex="-1">The beacon is lit!</h3>
+        <div id="crab-celebration" class="crab-celebration" hidden aria-hidden="true"><span>🦀</span><b>🧢</b></div>
         <p id="finish-detail">You brought the Woodland trail back to life.</p>
         <button id="remix" class="mine" type="button">Remix adventure</button>
       </div>
@@ -183,7 +192,7 @@
         <button type="button" data-tool="pickaxe" aria-pressed="true"><kbd>1</kbd> Pickaxe</button>
         <button type="button" data-tool="sword" aria-pressed="false"><kbd>2</kbd> Toy sword</button>
       </div>
-      <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span id="tool-keys"><kbd>E</kbd> / <kbd>Space</kbd> Use tool</span></div>
+      <div class="keys"><span><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> Walk</span><span id="tool-keys"><kbd>E</kbd> / <kbd>Space</kbd> <span id="tool-action-label">Use tool</span></span></div>
       <button type="button" id="mine" class="mine">Mine · E</button>
       <div class="dpad" aria-label="Touch movement controls">
         <button type="button" data-dir="up" aria-label="Walk up">↑</button>
