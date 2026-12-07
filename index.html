@@ -35,19 +35,19 @@
       <fieldset class="setup-card mission-card">
         <legend>Start here: Your mission</legend>
         <div class="mission-choices">
-          <label class="creator-field" for="mission-choice">Adventure
+          <div class="creator-field adventure-pick"><label for="mission-choice">Adventure</label>
             <select id="mission-choice" name="mission"><option value="lantern">Light the Lost Lantern</option><option value="classic">The Silver Hunt</option><option value="chicks">The Runaway Chicks</option><option value="map-thief">The Map Thief</option></select>
-          </label>
-          <label class="creator-field" id="clue-field" for="mission-clue">Which clues should players follow?
+          </div>
+          <div class="creator-field" id="clue-field"><label for="mission-clue">Which clues should players follow?</label>
             <select id="mission-clue" name="clue"><option value="sign">Clue in plain sight</option><option value="tracks">Follow the tracks</option></select>
-          </label>
-          <label class="creator-field" id="chick-count-field" for="chick-count" hidden>Chicks to rescue
+          </div>
+          <div class="creator-field" id="chick-count-field" hidden><label for="chick-count">Chicks to rescue</label>
             <select id="chick-count" name="chickCount"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select>
-          </label>
+          </div>
         </div>
         <p id="mission-brief">The ridge beacon has gone dark. Find its missing lens and mine four silver to get it shining again.</p>
       </fieldset>
-      <fieldset class="setup-card">
+      <fieldset class="setup-card hero-card">
         <legend>1. Your hero</legend>
         <div class="hero-options">
           <svg id="hero-preview" viewBox="0 0 64 64" aria-hidden="true">

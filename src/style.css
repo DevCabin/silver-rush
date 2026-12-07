@@ -159,3 +159,70 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 @keyframes clack-tries-hat{0%,20%{transform:translateX(-22px)}58%{transform:translate(21px,-6px)}78%,100%{transform:translateX(-15px)}}
 @keyframes hat-nudge{0%,50%,76%,100%{transform:rotate(0)}59%{transform:rotate(16deg)}}
 @media(prefers-reduced-motion:reduce){.crab-celebration span,.crab-celebration b{animation:none}#map-pieces i{transition:none}}
+
+/* Adventure Workshop: postcard picks, gear tiles and plain-language counters. */
+.creator:not(.shared-landing){background:
+  radial-gradient(ellipse at 88% 4%,#547759 0,transparent 35%),
+  linear-gradient(145deg,#32574b,#244841 45%,#1f3f3d);
+  border-color:#9cb28e}
+#creator .setup-header{padding:2px 4px}
+#creator .setup-header h2{color:#fff0bd;text-shadow:0 2px #183636}
+#creator .setup-card{padding:14px clamp(10px,2vw,20px);border-radius:18px;background:#1a3837;box-shadow:0 4px #142f2f}
+#creator .setup-card legend{padding:5px 11px;border:1px solid #8fa28a;border-radius:999px;background:#2d5249;color:#fff0bc}
+#creator .mission-card legend{background:#ffdc86;color:#263d35;border-color:#ffdc86}
+.adventure-pick,.hero-card{grid-column:1/-1}
+.choice-heading{font-weight:800;color:#fff4d2;margin-bottom:3px}
+.workshop-choices{display:grid;gap:7px;min-width:0;align-items:stretch}
+.workshop-choices.mission-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.workshop-choices.terrain-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.workshop-choices.chips,.workshop-choices.garments{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}
+.workshop-choices.numbers{grid-template-columns:repeat(5,minmax(0,1fr))}
+.workshop-choice{position:relative;display:flex;min-width:0;cursor:pointer}
+.workshop-choice input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.choice-tile{position:relative;width:100%;min-height:44px;padding:7px 5px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:4px;min-width:0;text-align:center;overflow-wrap:anywhere;
+  border:1px solid #75968b;border-radius:12px;background:#2a514a;color:#fff4d2;box-shadow:0 3px #112e2b}
+.choice-name{font-size:.83rem;font-weight:820;line-height:1.22}
+.choice-tile small{font-size:.71rem;color:#d7e9db;line-height:1.24;padding:0 2px}
+.workshop-choice:hover input:not(:disabled)+.choice-tile{background:#385f54}
+.workshop-choice input:checked+.choice-tile{border-color:#ffde89;background:#ffedb5;box-shadow:0 3px #b38951;color:#253d34}
+.workshop-choice input:checked+.choice-tile small{color:#415247}
+.workshop-choice input:focus-visible+.choice-tile{outline:3px solid #94e7ed;outline-offset:3px;z-index:1}
+.workshop-choice:has(input:disabled){cursor:default}
+.workshop-choice input:disabled:not(:checked)+.choice-tile{background:#213d3a;color:#d5dfd3;border-style:dashed;box-shadow:none}
+.workshop-choice input:disabled:not(:checked)+.choice-tile :is(svg){opacity:.65}
+.workshop-choice input:disabled:checked+.choice-tile{border-style:dashed}
+.workshop-choice input:checked+.choice-tile::after{content:"✓";position:absolute;right:3px;top:3px;display:grid;place-items:center;
+  width:17px;height:17px;border-radius:50%;background:#284c40;color:#fff2c4;font-size:.71rem;font-weight:900;pointer-events:none}
+.workshop-choices.numbers .choice-tile{font-variant-numeric:tabular-nums}
+.workshop-choices.numbers input:checked+.choice-tile::after{display:none}
+.workshop-choices.numbers input:checked+.choice-tile .choice-name{text-decoration:underline;text-underline-offset:3px}
+.workshop-choices.scenic .choice-tile{justify-content:flex-start;padding:4px 4px 8px}
+.choice-scene{display:block;width:100%;height:auto;aspect-ratio:2/1;border-radius:8px;object-fit:cover;background:#244642}
+.workshop-choices.garments .choice-tile{min-height:76px;padding:5px 4px;justify-content:flex-start}
+.workshop-choices.garments .shop-icon{width:41px;height:35px;border:0;background:none}
+.workshop-choices.garments .shop-icon-body{stroke:#395551;stroke-width:1.7}
+.workshop-choices.garments .choice-name{font-size:.76rem}
+#creator .hero-options{align-items:start;gap:16px}
+#creator #hero-preview{width:106px;height:106px;filter:drop-shadow(0 4px #102d2d)}
+#creator .rules-card{grid-column:auto}
+#creator .rules-card .creator-field{max-width:none}
+#creator .creator-field small{line-height:1.35}
+#creator .critter-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,137px),1fr));gap:9px}
+.critter-stepper{min-width:0;padding:5px;border:1px solid #6d9184;border-radius:11px;background:#254943}
+#creator .critter-stepper label{display:block;padding:1px 2px 5px;font-weight:760}
+.stepper-buttons{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px;align-items:center}
+.stepper-buttons button{background:#3a6456;border:1px solid #92ac9a;border-radius:8px;min-height:44px;font-weight:900;font-size:1.18rem}
+.stepper-buttons button[aria-disabled=true]{color:#acc3b6;background:#294840;cursor:default}
+.stepper-buttons input{width:100%;min-width:0;text-align:center;padding:1px;font-weight:850;appearance:textfield}
+.stepper-buttons input::-webkit-inner-spin-button,.stepper-buttons input::-webkit-outer-spin-button{appearance:none}
+#creator #critter-note{margin-top:8px}
+#creator .launch-bar{padding-top:8px}
+@media(max-width:620px){
+  .workshop-choices.mission-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #creator .hero-options{grid-template-columns:minmax(0,1fr)}
+}
+@media(forced-colors:active){
+  .workshop-choice input:checked+.choice-tile{border:2px solid Highlight}
+  .workshop-choice input:focus-visible+.choice-tile{outline:3px solid Highlight}
+}

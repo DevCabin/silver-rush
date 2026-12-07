@@ -4,7 +4,8 @@ import {terrainProfile,terrainTheme} from "./terrain.js";
 import "./style.css";
 import {createInput} from "./input.js";
 import {createSound,footsteps} from "./sound.js";
-import {createWardrobeUI} from "./wardrobe-ui.js";
+import {createWardrobeUI,garmentIcon} from "./wardrobe-ui.js";
+import {createWorkshopUI} from "./workshop-ui.js";
 import {createStreamer,districtAt,makePlan,generateSection,SECTION_COUNT,DEFAULT_SEED,WORLD_BOUNDS,nextMapSeed} from "./world.js";
 import {startRun,step,STEP,nearestOre,remainingAt} from "./sim.js";
 import {createView} from "./view.js";
@@ -43,7 +44,8 @@ const hideShare=()=>{shareResult.hidden=true;shareURL.value="";};
 
 const input=createInput();
 const sounds=createSound(document.querySelector("#sound")),feet=footsteps();
-const wardrobe=createWardrobeUI(editor,preview);
+const workshop=createWorkshopUI(editor,garmentIcon);
+const wardrobe=createWardrobeUI(editor,preview,workshop.refresh,workshop.focus);
 let last=performance.now(),carry=0,notice=0,queued=false;
 let blockers=[],ores=[],animals=[],active=[];
 const messages={
@@ -236,7 +238,7 @@ function paintMap(){
     "The ridge beacon has gone dark. Find its missing lens and mine four silver to get it shining again.":
     "Explore "+profile.name+" and gather ten silver. There’s a hidden boulder in each mining district.");
   setText(document.querySelector("#setup-goal"),mapThief?"Find three map scraps and dig up the treasure.":chicks?"Find "+chickLabel(choice.chickCount)+" and lead "+(choice.chickCount===1?"it":"them")+" home.":lantern?"Find the lens, mine 4 silver, and light the beacon.":"Gather 10 silver.");
-
+  workshop.refresh();
 }
 function paintApplied(){
   setText(document.querySelector("#active-layout"),plan.layout.name);
@@ -255,7 +257,7 @@ terrainInput.addEventListener("change",()=>{draftTerrain=terrainTheme(terrainInp
 replay.addEventListener("click",()=>{begin(plan.seed,run.rules,choice,plan.terrain,runName,sharedRun);title.focus({preventScroll:true});});
 document.querySelector("#remix").addEventListener("click",()=>{
   if(sharedRun){showShared();return;}
-  choiceInput.value=choice.id;clueInput.value=choice.clue;chickCountInput.value=choice.chickCount??DEFAULT_CHICK_COUNT;if(choice.id!=="map-thief")draftTerrain=plan.terrain;paintMap();showSetup();clueInput.focus();
+  choiceInput.value=choice.id;clueInput.value=choice.clue;chickCountInput.value=choice.chickCount??DEFAULT_CHICK_COUNT;if(choice.id!=="map-thief")draftTerrain=plan.terrain;paintMap();showSetup();workshop.focus(clueInput);
 });
 resume.addEventListener("click",showGame);
 edit.addEventListener("click",()=>sharedRun?showShared():showSetup());

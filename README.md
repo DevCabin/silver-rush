@@ -62,3 +62,6 @@ Share and Replay both start a fresh rescue. Lost Lantern also supports all three
 ### The Map Thief
 
 Captain Clack has torn the treasure map into three pieces. Pick **The Map Thief** in the Adventure Workshop, then choose **Picture clues** or **Riddles**. This mission uses a fixed Beach trail, with friendly wildlife and no timer or combat. Find the shell and rope landmarks, then follow the sideways tracks. Press **E**, **Space**, or **Pick up** close to a scrap; after the map reassembles, follow the red X and **Dig**. The reward is three wardrobe silver and Captain Clack's crab hat. The hat stays unlocked in that browser and can be worn in any adventure. A shared mission starts fresh with the sender's clue style; it doesn't carry anyone's rewards.
+
+### Adventure Workshop controls
+Pick a story or terrain from illustrated cards, preview hats and outfits before playing, and use the plus/minus buttons or type a number to set critter counts. Locked wardrobe looks show their silver price or the adventure that unlocks them. Card choices also work with Tab and the arrow keys.
