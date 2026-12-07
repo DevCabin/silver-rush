@@ -210,7 +210,9 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 #creator .creator-field small{line-height:1.35}
 #creator .critter-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,137px),1fr));gap:9px}
 .critter-stepper{min-width:0;padding:5px;border:1px solid #6d9184;border-radius:11px;background:#254943}
-#creator .critter-stepper label{display:block;padding:1px 2px 5px;font-weight:760}
+#creator .critter-stepper label,#chick-count-title{display:flex;align-items:center;gap:6px;font-weight:760}
+#creator .critter-stepper label{min-height:44px;padding:1px 2px 5px;line-height:1.15}
+.critter-portrait{display:block;width:36px;height:36px;flex:none;border-radius:9px;box-shadow:0 2px #122e2b}
 .stepper-buttons{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:2px;align-items:center}
 .stepper-buttons button{background:#3a6456;border:1px solid #92ac9a;border-radius:8px;min-height:44px;font-weight:900;font-size:1.18rem}
 .stepper-buttons button[aria-disabled=true]{color:#acc3b6;background:#294840;cursor:default}

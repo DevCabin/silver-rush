@@ -1,3 +1,5 @@
+import {critterPortrait} from "./critter-portraits.js";
+
 // Decoration only: the existing form controls still own the submitted values.
 const ns="http://www.w3.org/2000/svg";
 const scenes={
@@ -96,9 +98,11 @@ export function createWorkshopUI(editor,garmentIcon){
     const target=controls?.querySelector("input:checked:not(:disabled)")??controls?.querySelector("input:not(:disabled)");
     (target??select).focus();
   }
+  editor.querySelector("#chick-count-title").prepend(critterPortrait("chicks"));
   for(const input of editor.querySelectorAll(".critter-grid input")){
     const label=input.closest("label"),name=label.textContent.trim(),row=document.createElement("div");
     row.className="critter-stepper";
+    label.prepend(critterPortrait(input.name));
     label.htmlFor=input.id="count-"+input.name;
     const stepper=document.createElement("div");
     stepper.className="stepper-buttons";
