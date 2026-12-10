@@ -173,7 +173,7 @@ kbd{font:700 .8rem system-ui;background:#284b4c;color:#fff4c4;border:1px solid #
 .adventure-pick,.hero-card{grid-column:1/-1}
 .choice-heading{font-weight:800;color:#fff4d2;margin-bottom:3px}
 .workshop-choices{display:grid;gap:7px;min-width:0;align-items:stretch}
-.workshop-choices.mission-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.workshop-choices.mission-tiles{grid-template-columns:repeat(auto-fit,minmax(125px,1fr))}
 .workshop-choices.terrain-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 .workshop-choices.chips,.workshop-choices.garments{grid-template-columns:repeat(auto-fit,minmax(min(100%,88px),1fr))}
 .workshop-choices.numbers{grid-template-columns:repeat(5,minmax(0,1fr))}

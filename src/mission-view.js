@@ -1,3 +1,4 @@
+import {LIGHTHOUSE_ASCENT} from "./mission.js";
 import * as T from "three";
 
 const box=new T.BoxGeometry(1,1,1),ball=new T.SphereGeometry(1,16,10);
@@ -6,6 +7,8 @@ const pigment=(color,options={})=>new T.MeshStandardMaterial({color,...options})
 const stone=pigment(0x546777),mortar=pigment(0xa9a797),wood=pigment(0x86613a);
 const trim=pigment(0xb88645),blue=pigment(0x94e9ff,{emissive:0x2699bd,emissiveIntensity:.85});
 const track=pigment(0x6e4e33),straw=pigment(0xb18d55),cap=pigment(0x334344);
+
+const lighthouseRed=pigment(0xbb4542),roof=new T.ConeGeometry(.82,.64,12);
 
 export function makeLanternView(scene,mission,mesh,hasGoose){
   const root=new T.Group(),lens=new T.Group(),beacon=new T.Group(),clue=new T.Group();
@@ -37,18 +40,54 @@ export function makeLanternView(scene,mission,mesh,hasGoose){
   }
 
   beacon.position.set(mission.beacon.x,0,mission.beacon.z);
-  mesh(beacon,tube,stone,0,.24,0,1.05,.32,1.05);
-  mesh(beacon,tube,mortar,0,.51,0,.82,.28,.82);
-  mesh(beacon,tube,stone,0,1.41,0,.56,1.76,.56);
-  mesh(beacon,tube,trim,0,2.38,0,.74,.3,.74);
-  for(const x of [-.44,.44])for(const z of [-.44,.44])
-    mesh(beacon,box,cap,x,2.89,z,.13,.94,.13);
-  mesh(beacon,tube,cap,0,3.42,0,.80,.32,.80);
-  mesh(beacon,ball,trim,0,3.64,0,.15);
+  const lampY=mission.lighthouse?5.15:2.94;
+  const beamGeometry=mission.lighthouse?new T.CylinderGeometry(.22,1.65,15,12,1,true):null;
+  const beamMaterial=beamGeometry?new T.MeshBasicMaterial({color:0xffda82,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}):null;
+  const beamPivot=new T.Group();
+  if(mission.lighthouse){
+    // Planks peel away from the main trail and lead toward the shore.
+    for(let x=mission.spur.x+.28;x<mission.beacon.x-1.15;x+=.59){
+      const plank=mesh(root,box,Math.round(x)%2?wood:trim,x,.105,mission.spur.z,.51,.075,.88);
+      plank.rotation.y=.06*Math.sin(x*2);
+      plank.castShadow=false;
+    }
+    for(const signZ of [-.74,.74]){
+      mesh(root,box,wood,mission.spur.x+.7,.43,mission.spur.z+signZ,.13,.83,.13);
+      mesh(root,ball,blue,mission.spur.x+.7,.88,mission.spur.z+signZ,.13);
+    }
+    mesh(beacon,tube,stone,0,.18,0,1.08,.35,1.08);
+    mesh(beacon,tube,mortar,0,1.02,0,.89,1.48,.89);
+    mesh(beacon,tube,lighthouseRed,0,2.21,0,.83,.96,.83);
+    mesh(beacon,tube,mortar,0,3.16,0,.76,.96,.76);
+    mesh(beacon,tube,lighthouseRed,0,4.02,0,.69,.77,.69);
+    mesh(beacon,tube,cap,0,4.53,0,.91,.28,.91);
+    mesh(beacon,box,cap,0,.83,.765,.46,1.36,.18);
+    mesh(beacon,box,blue,0,3.15,-.60,.32,.52,.06);
+    for(const x of [-.29,.29])mesh(beacon,box,wood,x,2.45,.93,.075,4.71,.075);
+    for(let rung=0;rung<11;rung++)mesh(beacon,box,trim,0,.36+rung*.4,.95,.64,.07,.07);
+    for(const x of [-.43,.43])for(const z of [-.43,.43])
+      mesh(beacon,box,cap,x,lampY,z,.11,1,.11);
+    mesh(beacon,tube,lighthouseRed,0,5.79,0,.82,.33,.82);
+    mesh(beacon,roof,lighthouseRed,0,6.14,0,1);
+    mesh(beacon,ball,trim,0,6.50,0,.11);
+    beacon.add(beamPivot);beamPivot.position.y=lampY;
+    const beam=mesh(beamPivot,beamGeometry,beamMaterial,7.7,0,0);
+    beam.rotation.z=Math.PI/2;beam.castShadow=false;beam.receiveShadow=false;
+    beamPivot.visible=false;
+  }else{
+    mesh(beacon,tube,stone,0,.24,0,1.05,.32,1.05);
+    mesh(beacon,tube,mortar,0,.51,0,.82,.28,.82);
+    mesh(beacon,tube,stone,0,1.41,0,.56,1.76,.56);
+    mesh(beacon,tube,trim,0,2.38,0,.74,.3,.74);
+    for(const x of [-.44,.44])for(const z of [-.44,.44])
+      mesh(beacon,box,cap,x,2.89,z,.13,.94,.13);
+    mesh(beacon,tube,cap,0,3.42,0,.80,.32,.80);
+    mesh(beacon,ball,trim,0,3.64,0,.15);
+  }
   const glass=pigment(0x344650,{emissive:0xffac38,emissiveIntensity:0});
-  mesh(beacon,ball,glass,0,2.94,0,.45,.45,.45);
+  mesh(beacon,ball,glass,0,lampY,0,.45,.45,.45);
   const light=new T.PointLight(0xffbf64,0,18,2);
-  light.position.y=3.09;beacon.add(light);
+  light.position.y=lampY+.15;beacon.add(light);
   const aura=new T.MeshBasicMaterial({color:0xffc66c,transparent:true,opacity:0,depthWrite:false});
   const halo=mesh(beacon,ring,aura,0,.15,0,1);
   halo.rotation.x=-Math.PI/2;halo.castShadow=false;halo.visible=false;
@@ -58,14 +97,19 @@ export function makeLanternView(scene,mission,mesh,hasGoose){
       lens.visible=!run.lensFound;
       lensGlass.rotation.y=phase*1.7;lensTrim.rotation.y=phase*1.7;
       lensGlass.position.y=lensTrim.position.y=.78+Math.sin(phase*3)*.13;
-      if(!run.lanternLit)return;
+      if(!run.lanternLit||mission.lighthouse&&run.lighthouseAscent<LIGHTHOUSE_ASCENT)return;
       elapsed+=dt;
       const warm=Math.min(1,.18+elapsed*1.65);
       glass.color.setHex(0xffd176);glass.emissiveIntensity=1.9*warm;
       light.intensity=65*warm;
+      if(beamMaterial){
+        beamPivot.visible=true;
+        beamPivot.rotation.y=.98*Math.sin(elapsed*1.15);
+        beamMaterial.opacity=.38*warm;
+      }
       halo.visible=true;halo.scale.setScalar(1.2+3.5*Math.min(1,elapsed));aura.opacity=.35-.20*Math.min(elapsed,1);
     },
-    dispose(){scene.remove(root);glass.dispose();aura.dispose();light.dispose();}
+    dispose(){scene.remove(root);glass.dispose();aura.dispose();light.dispose();beamGeometry?.dispose();beamMaterial?.dispose();}
   };
 }
 

@@ -3,6 +3,10 @@ import {DEFAULT_SEED,LANTERN_NEST,trailX,generateSection} from "./world.js";
 
 export const LANTERN_SEED=DEFAULT_SEED;
 export const REPAIR_SILVER=4;
+export const LIGHTHOUSE_TITLE="The Dark Lighthouse";
+export const LIGHTHOUSE_SEED=DEFAULT_SEED;
+export const LIGHTHOUSE_ASCENT=1.2;
+export const isBeachStory=id=>id==="map-thief"||id==="lighthouse";
 export const LANTERN_TITLE="Light the Lost Lantern";
 export const CLASSIC_TITLE="The Silver Hunt";
 const range=1.98;
@@ -12,7 +16,7 @@ export const DEFAULT_CHICK_COUNT=3;
 export const MAX_CHICK_COUNT=10;
 
 export function adventureChoice(mission,clue,chickCount){
-  const id=["lantern","chicks","map-thief"].includes(mission)?mission:"classic";
+  const id=["lantern","chicks","map-thief","lighthouse"].includes(mission)?mission:"classic";
   const choice={id,clue:clue==="tracks"?"tracks":"sign"};
   if(id==="chicks")choice.chickCount=Number.isInteger(chickCount)?Math.min(MAX_CHICK_COUNT,Math.max(1,chickCount)):DEFAULT_CHICK_COUNT;
   return Object.freeze(choice);
@@ -20,7 +24,8 @@ export function adventureChoice(mission,clue,chickCount){
 
 // Authored beats on a fixed seed. Only use the known-good map in this playtest.
 export function lanternMission(plan,choice){
-  if(choice.id!=="lantern")return null;
+  const lighthouse=choice.id==="lighthouse";
+  if(choice.id!=="lantern"&&(!lighthouse||plan.terrain!=="beach"))return null;
   const stash=plan.ores[1].find(o=>o.hidden),center=trailX(plan,1,stash.z);
   const side=Math.sign(stash.x-center);
   const lens={x:stash.approachX-side*.05,z:stash.z};
@@ -35,12 +40,15 @@ export function lanternMission(plan,choice){
         blockers.every(b=>distance(p,b)>b.radius+.64));
     nest=spot??{x:fork.x,z:fork.z+.7};
   }
-  const beaconZ=-19.2;
-  return {lens,fork,nest,beacon:{x:trailX(plan,2,beaconZ),z:beaconZ},clue:choice.clue,districts:terrainProfile(plan.terrain).districts};
+  // The Beach's fixed route has a clear spur to the water here.
+  const beaconZ=lighthouse?-10.5:-19.2,trail=trailX(plan,2,beaconZ);
+  const beacon={x:lighthouse?plan.bounds.maxX-3:trail,z:beaconZ};
+  return {lighthouse,lens,fork,nest,beacon,spur:lighthouse?{x:trail,z:beaconZ}:null,
+    clue:choice.clue,districts:terrainProfile(plan.terrain).districts};
 }
 
 export function storySection(section,mission,critters){
-  if(!mission||section.i===0)return section;
+  if(!mission||mission.lighthouse||section.i===0)return section;
   // Move the first goose, never add an extra animal or ignore a count of zero.
   const enemies=section.enemies.filter(e=>e.kind!=="goose"||e.slot!==0);
   if(section.i===1&&critters.goose>0)enemies.push({id:"1:goose:lens",kind:"goose",slot:0,...mission.nest,nesting:true});
@@ -64,6 +72,13 @@ export function useStory(run,mission){
 }
 
 export function lanternDirection(run,mission){
+  if(mission.lighthouse){
+    if(run.lanternLit)return "The lighthouse is shining again!";
+    if(!run.lensFound)return run.z>=7?"Follow the boardwalk to Palm Cove. The missing lens washed ashore there.":
+      "The lens washed up in Palm Cove. "+(mission.clue==="tracks"?"Follow the tracks off the boardwalk.":"Look for the little arrow sign beside the boardwalk.");
+    if(run.silver<REPAIR_SILVER)return "Lens found! Mine "+(REPAIR_SILVER-run.silver)+" more silver from the sparkling boulders.";
+    return "You have the lens and enough silver. Follow the boardwalk to Silver Point, then turn toward the water at the plank path.";
+  }
   if(run.lanternLit)return "The beacon is lit. You brought the trail back to life!";
   const [,middle,far]=mission.districts;
   if(run.z>=7)return "Start by following the trail into "+middle+".";

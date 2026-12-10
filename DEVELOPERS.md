@@ -317,3 +317,10 @@ Open the Workshop from the title screen. The choices now look like little postca
 ### Critter counter portraits
 
 `src/critter-portraits.js` draws the thumbnails beside the five critter counters and the rescue chick count. The Workshop picks each portrait by the existing rule field name (for example, `chicken`). The portraits are decorative; the text labels still name the number inputs and the plus/minus buttons. Changing the art has no effect on animal behavior or counts.
+
+
+### Checkpoint 18: The Dark Lighthouse
+
+The Workshop's lighthouse card uses the same mission picker as the existing stories. `isBeachStory` locks both coastal stories to the Beach for new runs and shared links. The lighthouse uses its own mission ID; old share links and the Lost Lantern still open the same adventures.
+
+`lanternMission()` in `src/mission.js` places the washed-up lens and tower. `useStory()` checks that the player is within reach and has the lens plus four mined silver. Mining still uses the selected silver-per-swing rule and banks the silver in the wardrobe. `main.js` disables the toy sword and passes the friendly-wildlife flag only during this mission. On repair, the view animates a short ladder climb, then `mission-view.js` turns on the lamp and moves its beam over the water. Replay resets the lens, repair, and beam.

@@ -1,3 +1,4 @@
+import {LIGHTHOUSE_ASCENT} from "./mission.js";
 import {makeMapThiefView} from "./map-thief-view.js";
 import {terrainProfile} from "./terrain.js";
 import {WORLD_BOUNDS} from "./world.js";
@@ -365,6 +366,7 @@ export function createView(host){
     });
     loaded.delete(i);
   }
+  let lighthouse=null;
   return {
     resize,
     changeSections({added,removed}){
@@ -372,6 +374,7 @@ export function createView(host){
     },
     recenter(){armed=false;},
     reset(plan,mission,hasGoose,rescue,treasure){
+      lighthouse=mission?.lighthouse?mission.beacon:null;
       terrain=plan.terrain;
       const profile=terrainProfile(terrain),{layout,bounds}=plan;
       renderer.domElement.setAttribute("aria-label","3D "+profile.name+" terrain");
@@ -394,15 +397,23 @@ export function createView(host){
     draw(run,dt,near){
     phase+=dt;
     if(surf.visible)waves.forEach((wave,i)=>{wave.position.x=Math.sin(phase*1.3+i)*.22;});
-    follow(focus,run,dt,!armed);armed=true;
+    const climbing=Boolean(lighthouse&&run.lanternLit);
+    const t=climbing?run.lighthouseAscent/LIGHTHOUSE_ASCENT:0;
+    const entry=Math.min(1,t*4);
+    const heroX=climbing?run.x+(lighthouse.x-run.x)*entry:run.x;
+    const heroZ=climbing?run.z+(lighthouse.z+1.02-run.z)*entry:run.z;
+    const heroY=climbing?Math.max(0,(t-.25)/.75)*4.64:0;
+    follow(focus,climbing?{x:lighthouse.x+Math.min(3.5,cam.right*.52),z:lighthouse.z}:run,dt,!armed);armed=true;
     sun.target.position.set(focus.x,0,focus.z);
     sun.position.set(focus.x-6,12,focus.z+5);
-    cam.position.set(focus.x,14,focus.z+13);
-    cam.lookAt(focus.x,0,focus.z);
+    const lift=climbing?Math.min(1,t)*1.15:0;
+    cam.position.set(focus.x,14+lift,focus.z+13);
+    cam.lookAt(focus.x,lift,focus.z);
     hero.dressHero(run.treasure?.prizeLook??run.rules);
     hero.pick.visible=!run.rescue&&!run.treasure&&run.tool==="pickaxe";hero.sword.visible=!run.rescue&&!run.treasure&&run.tool==="sword";
-    hero.g.position.set(run.x,0,run.z);hero.g.rotation.y=run.heading;
-    const stride=run.walking?Math.sin(phase*14)*.09:0;
+    hero.g.position.set(heroX,heroY,heroZ);hero.g.rotation.y=climbing?Math.PI:run.heading;
+    if(climbing)hero.pick.visible=false;
+    const stride=run.walking||climbing&&t<1?Math.sin(phase*14)*.09:0;
     hero.legs[0].position.z=.05+stride;hero.legs[1].position.z=.05-stride;
     hero.arm.rotation.x=run.swing>0?-.98*Math.sin(Math.PI*run.swing/SWING_TIME):stride;
     for(const {ore} of loaded.values())for(const item of ore){

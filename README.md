@@ -8,10 +8,14 @@ A small 3D browser prototype for a family adventure maker. The world builds near
 Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL 2-capable browser.
 
 1. In **Build your adventure**, choose **Light the Lost Lantern** with a signpost or tracks, or choose **The Silver Hunt** for the rerollable original. Pick a hero, 1, 3, 5, or 10 silver per swing, and 0–10 of each critter. All zeros make a peaceful hunt. At 5 or 10, the trail-side boulder in the final district holds a full swing; smaller boulders still pay only what they contain.
-2. In **The Silver Hunt**, choose a **Terrain** under **Your world**. Reroll changes the route within that terrain. The lantern story stays in its original Woodland. Choose **Play adventure** to begin.
+2. In **The Silver Hunt**, choose a **Terrain** under **Your world**. Reroll changes the route within that terrain. The lantern story also supports all three terrains. Choose **Play adventure** to begin.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 
 4. Locked looks appear in their dropdowns with their prices. Open **Wardrobe upgrades** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The shop shows the actual hat or garment shape in each upgrade color. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal.
+
+### The Dark Lighthouse
+
+In the Adventure Workshop, pick **The Dark Lighthouse**. Follow the signpost or tracks to a washed-up lens in Palm Cove. Mine four silver, then walk to the red-and-white tower at Silver Point and choose **Climb & light**. The restored beam sweeps out over the water. This mission is Beach-only, with friendly animals, no fights, and no timer.
 
 ### Share a game you made
 

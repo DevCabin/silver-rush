@@ -3,7 +3,7 @@ import {adventureRules,CRITTER_KINDS,CRITTER_MAX,SILVER_YIELDS} from "./rules.js
 import {CATALOG,SLOTS,normalizeLook} from "./wardrobe.js";
 import {CHICKS_SEED,CHICKS_TITLE} from "./chick-rescue.js";
 import {terrainTheme} from "./terrain.js";
-import {adventureChoice,CLASSIC_TITLE,LANTERN_TITLE,LANTERN_SEED,DEFAULT_CHICK_COUNT,MAX_CHICK_COUNT} from "./mission.js";
+import {adventureChoice,CLASSIC_TITLE,LANTERN_TITLE,LANTERN_SEED,LIGHTHOUSE_TITLE,LIGHTHOUSE_SEED,isBeachStory,DEFAULT_CHICK_COUNT,MAX_CHICK_COUNT} from "./mission.js";
 
 // Keep the version tied to the map generator as well as the URL format.
 const LEGACY_VERSION=1,VERSION=2;
@@ -18,11 +18,11 @@ export function adventureName(value){
 export function makeAdventure({name,seed,rules,choice,terrain}){
   const selected=adventureChoice(choice?.id,choice?.clue,choice?.chickCount);
   const story=selected.id!=="classic";
-  const storySeed=selected.id==="map-thief"?MAP_THIEF_SEED:selected.id==="chicks"?CHICKS_SEED:LANTERN_SEED;
+  const storySeed=selected.id==="map-thief"?MAP_THIEF_SEED:selected.id==="chicks"?CHICKS_SEED:selected.id==="lighthouse"?LIGHTHOUSE_SEED:LANTERN_SEED;
   return Object.freeze({
-    name:adventureName(name)||(selected.id==="map-thief"?MAP_THIEF_TITLE:selected.id==="chicks"?CHICKS_TITLE:story?LANTERN_TITLE:CLASSIC_TITLE),
+    name:adventureName(name)||(selected.id==="map-thief"?MAP_THIEF_TITLE:selected.id==="chicks"?CHICKS_TITLE:selected.id==="lighthouse"?LIGHTHOUSE_TITLE:story?LANTERN_TITLE:CLASSIC_TITLE),
     seed:story?storySeed:seed>>>0,
-    rules:adventureRules(rules),choice:selected,terrain:selected.id==="map-thief"?"beach":terrainTheme(terrain),
+    rules:adventureRules(rules),choice:selected,terrain:isBeachStory(selected.id)?"beach":terrainTheme(terrain),
   });
 }
 
@@ -51,8 +51,8 @@ export function readAdventureHash(hash){
     if((!extended&&version!==LEGACY_VERSION)||data.length!==7+SLOTS.length+CRITTER_KINDS.length+Number(extended)||
        typeof name!=="string"||!name||adventureName(name)!==name||
        !Number.isInteger(seed)||seed<0||seed>0xffffffff||
-       !["lantern","classic","chicks","map-thief"].includes(id)||!["sign","tracks"].includes(clue)||
-       terrainTheme(terrain)!==terrain||(id==="map-thief"&&(!extended||terrain!=="beach"||seed!==MAP_THIEF_SEED))||
+       !["lantern","classic","chicks","map-thief","lighthouse"].includes(id)||!["sign","tracks"].includes(clue)||
+       terrainTheme(terrain)!==terrain||(isBeachStory(id)&&(!extended||terrain!=="beach"||seed!==(id==="lighthouse"?LIGHTHOUSE_SEED:MAP_THIEF_SEED)))||
        (["lantern","chicks"].includes(id)&&(seed!==(id==="chicks"?CHICKS_SEED:LANTERN_SEED)||(!extended&&terrain!=="woodland"))))throw Error();
     const look=Object.fromEntries(SLOTS.map((slot,i)=>{
       if(!CATALOG[slot].some(o=>o.id===options[i]))throw Error();
