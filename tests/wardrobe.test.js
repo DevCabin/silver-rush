@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,pickerOptions,lookColors,normalizeLook,normalizeWardrobe,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
+import {LOOK_DEFAULTS,WALLET_KEY,SHOP,availableOptions,pickerOptions,lookColors,normalizeLook,normalizeWardrobe,createWardrobeWallet,earnSilver,unlockItem,loadWardrobe,saveWardrobe} from "../src/wardrobe.js";
 import {startRun,step,STEP} from "../src/sim.js";
-import {makePlan,generateSection} from "../src/world.js";
+import {makePlan,generateSection,SECTION_COUNT} from "../src/world.js";
 
 test("starter looks stay free, paid choices are locked until owned",()=>{
   assert.deepEqual(availableOptions("hat",[]).map(o=>o.id),["explorer","cap","beanie"]);
@@ -84,4 +84,54 @@ test("beanie colors start free without appearing in the shop or recoloring other
     assert.equal(normalizeLook({...raw,hat:"cap"}).hatColor,"original");
   }
   assert.ok(pickerOptions("hatColor",[],"beanie").some(o=>o.id==="sky"&&o.disabled));
+});
+
+test("a hunt's ten silver appears in the already-open Workshop and buys the bucket hat",()=>{
+  const memory=new Map();
+  const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+  const workshop=createWardrobeWallet(storage);
+  const hunt=createWardrobeWallet(storage);
+  const plan=makePlan(undefined,undefined,10),run=startRun(plan,{silverPerSwing:10});
+  const ore=Array.from({length:SECTION_COUNT},(_,i)=>generateSection(plan,i).ores).flat().find(node=>node.amount===10);
+  assert.ok(ore);
+  run.x=ore.x;run.z=ore.z+1.25;
+  const before=run.silver;
+  step(run,{use:true},STEP,plan,[],[ore]);
+  assert.equal(run.silver,10);
+  hunt.change(current=>earnSilver(current,run.silver-before));
+  assert.equal(hunt.state.balance,10);
+  assert.equal(workshop.state.balance,0); // It was opened before the hunt.
+  assert.equal(workshop.sync(),true);
+  assert.equal(workshop.state.balance,10);
+  workshop.change(current=>unlockItem(current,"hat:bucket"));
+  assert.equal(hunt.sync(),true);
+  assert.equal(hunt.state.balance,0);
+  assert.deepEqual(hunt.state.owned,["hat:bucket"]);
+  assert.equal(run.silver,10);
+  assert.deepEqual(loadWardrobe(storage),workshop.state);
+});
+
+test("a stale tab changing a garment or earning more cannot overwrite saved silver",()=>{
+  const memory=new Map();
+  const storage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+  const first=createWardrobeWallet(storage),second=createWardrobeWallet(storage);
+  first.change(current=>earnSilver(current,10));
+  second.change(current=>({...current,look:{...current.look,hat:"cap"}}));
+  assert.equal(second.state.balance,10);
+  second.change(current=>unlockItem(current,"hatColor:sky"));
+  first.change(current=>earnSilver(current,3));
+  assert.equal(first.state.balance,8);
+  assert.equal(first.state.look.hat,"cap");
+  assert.deepEqual(first.state.owned,["hatColor:sky"]);
+});
+
+test("unsaved in-memory earnings survive visits to the shop when writes are blocked",()=>{
+  const storage={getItem:()=>null,setItem(){throw Error("blocked");}};
+  const wallet=createWardrobeWallet(storage);
+  wallet.change(current=>earnSilver(current,10));
+  assert.equal(wallet.saved,false);
+  assert.equal(wallet.sync(),false);
+  wallet.change(current=>unlockItem(current,"hat:bucket"));
+  assert.equal(wallet.state.balance,0);
+  assert.deepEqual(wallet.state.owned,["hat:bucket"]);
 });

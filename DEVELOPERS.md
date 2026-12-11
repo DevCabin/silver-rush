@@ -324,3 +324,9 @@ Open the Workshop from the title screen. The choices now look like little postca
 The Workshop's lighthouse card uses the same mission picker as the existing stories. `isBeachStory` locks both coastal stories to the Beach for new runs and shared links. The lighthouse uses its own mission ID; old share links and the Lost Lantern still open the same adventures.
 
 `lanternMission()` in `src/mission.js` places the washed-up lens and tower. `useStory()` checks that the player is within reach and has the lens plus four mined silver. Mining still uses the selected silver-per-swing rule and banks the silver in the wardrobe. `main.js` disables the toy sword and passes the friendly-wildlife flag only during this mission. On repair, the view animates a short ladder climb, then `mission-view.js` turns on the lamp and moves its beam over the water. Replay resets the lens, repair, and beam.
+
+## Silver Hunt payout and wardrobe synchronization
+
+The classic Silver Hunt stops at the ten-silver goal (the final swing keeps its full yield). In `main.js`, bank the difference from `step()` before showing the finish panel. Its wardrobe button opens the shop directly, including from a shared link. Replays do not repeat the payout for the old run.
+
+`createWardrobeWallet()` reads the latest saved wallet before earning or spending. The shop refreshes on same-site storage events and on focus/return, using the same save key, so a previously open Workshop can see the payout. If storage writes fail the current page keeps its in-memory balance. Different devices, browser profiles and preview/live URLs keep separate wardrobes.

@@ -92,3 +92,29 @@ export function saveWardrobe(storage,state){
   try{storage.setItem(WALLET_KEY,JSON.stringify(state));return true;}
   catch{return false;}
 }
+
+// Read the latest saved wallet before changing it so an older Workshop tab
+// can't overwrite silver earned or spent in a different tab.
+export function createWardrobeWallet(storage){
+  let state=loadWardrobe(storage),saved=true;
+  function sync(){
+    if(!saved)return false; // Keep this visit's progress if saving failed.
+    let latest;
+    try{latest=normalizeWardrobe(JSON.parse(storage.getItem(WALLET_KEY)));}
+    catch{return false;}
+    if(JSON.stringify(latest)===JSON.stringify(state))return false;
+    state=latest;return true;
+  }
+  return {
+    get state(){return state;},
+    get saved(){return saved;},
+    sync,
+    change(apply){
+      const refreshed=sync();
+      const next=apply(state);
+      if(next===state)return refreshed;
+      state=next;saved=saveWardrobe(storage,state);
+      return true;
+    }
+  };
+}

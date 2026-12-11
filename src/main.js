@@ -32,7 +32,8 @@ const complete=document.querySelector("#mission-complete"),postcard=document.que
 const title=document.querySelector("#play-title"),goalText=document.querySelector("#active-goal"),lensStatus=document.querySelector("#lens-status");
 let draftTerrain="woodland",draftSeed=DEFAULT_SEED, plan, stream, run, view, playing=false, frameId=null,choice,mission,rescue,treasure;
 let storyNotice="",runName="",incoming=null,sharedRun=false;
-const finished=()=>Boolean(run?.lanternLit||run?.rescue?.complete||run?.treasure?.complete);
+const huntDone=()=>choice?.id==="classic"&&run.silver>=plan.goal;
+const finished=()=>Boolean(run?.lanternLit||run?.rescue?.complete||run?.treasure?.complete||huntDone());
 const storySeed=chosen=>chosen.id==="lighthouse"?LIGHTHOUSE_SEED:chosen.id==="lantern"?LANTERN_SEED:chosen.id==="chicks"?CHICKS_SEED:chosen.id==="map-thief"?MAP_THIEF_SEED:null;
 const peaceful=()=>Boolean(rescue||treasure||mission?.lighthouse);
 const beaconName=()=>mission?.lighthouse?"lighthouse":"beacon";
@@ -55,7 +56,6 @@ const messages={
   far:"Get close to a sparkling boulder first.",
   hit:"Silver found! Swing again.",
   depleted:"Boulder cleared! Keep following the trail.",
-  done:"Silver Hunt complete! Replay this world or edit your adventure.",
   empty:"This boulder is empty. Follow the trail to the next one."
 };
 function syncSections(){
@@ -119,7 +119,7 @@ function paint(near){
       notice>0&&combat[run.result]?combat[run.result]:
       storyHint);
   }else setText(feedback,notice>0&&combat[run.result]?combat[run.result]:
-    run.silver>=plan.goal?messages.done:notice>0&&messages[run.result]?messages[run.result]:hint);
+    notice>0&&messages[run.result]?messages[run.result]:hint);
   for(const button of hotbar){
     const pressed=String(button.dataset.tool===run.tool);
     if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
@@ -140,6 +140,7 @@ function showGame(){
   document.querySelector("#play-title").focus({preventScroll:true});window.scrollTo(0,0);
 }
 function showSetup(){
+  wardrobe.sync();
   playing=false;cancelAnimationFrame(frameId);frameId=null;
   input.setEnabled(false);clearTime();
   game.hidden=true;creator.hidden=false;
@@ -180,7 +181,8 @@ function begin(seed,rules=draftRules(),chosen=draftChoice(),terrain=selectedTerr
   toolKeys.hidden=Boolean(rescue||mission?.lighthouse);mine.hidden=Boolean(rescue);
   mapCard.hidden=!treasure;crabCelebration.hidden=!treasure;
   setText(byId("tool-action-label"),treasure?"Pick up or dig":"Use tool");
-  complete.hidden=true;storyNotice="";notice=0;active=[];
+  complete.hidden=true;byId("finish-wardrobe").hidden=choice.id!=="classic";
+  storyNotice="";notice=0;active=[];
   setText(title,runName||(treasure?MAP_THIEF_TITLE:rescue?CHICKS_TITLE:mission?.lighthouse?LIGHTHOUSE_TITLE:mission?LANTERN_TITLE:CLASSIC_TITLE));
   setText(goalText,treasure?"Find the torn treasure map":rescue?"Bring "+chickLabel(rescue.chicks.length)+" to the coop":mission?"Restore the "+beaconName():"Gather 10 silver");
   if(mission){
@@ -264,6 +266,12 @@ document.querySelector("#remix").addEventListener("click",()=>{
   if(sharedRun){showShared();return;}
   choiceInput.value=choice.id;clueInput.value=choice.clue;chickCountInput.value=choice.chickCount??DEFAULT_CHICK_COUNT;if(!isBeachStory(choice.id))draftTerrain=plan.terrain;paintMap();showSetup();workshop.focus(clueInput);
 });
+byId("finish-wardrobe").addEventListener("click",()=>{
+  if(sharedRun)leaveShared();else showSetup();
+  const shop=byId("wardrobe");
+  shop.open=true;
+  shop.querySelector("summary").focus();
+});
 resume.addEventListener("click",showGame);
 edit.addEventListener("click",()=>sharedRun?showShared():showSetup());
 reroll.addEventListener("click",()=>{
@@ -323,6 +331,7 @@ byId("play-shared").addEventListener("click",()=>{
   begin(seed,rules,choice,terrain,name,true);
 });
 function leaveShared(){
+  wardrobe.sync();
   playing=false;cancelAnimationFrame(frameId);frameId=null;input.setEnabled(false);clearTime();
   clearSharedHash();incoming=null;shared.hidden=true;game.hidden=true;creator.hidden=false;
   sharedError.hidden=true;sharedRun=false;resume.hidden=true;
@@ -377,6 +386,15 @@ function frame(now){
       notice=2.3;
     }
     step(run,{...state,use:action&&!story&&!rescue&&!treasure},STEP,plan,blockers,ores,animals,peaceful());
+    // Bank the final swing before displaying the finish screen.
+    if(run.silver>beforeSilver)wardrobe.earn(run.silver-beforeSilver);
+    if(huntDone()){
+      run.walking=false;input.setEnabled(false);sounds.play("lit");
+      setText(byId("finish-title"),"Silver Hunt complete!");
+      setText(byId("finish-detail"),"You earned "+run.silver+" silver this hunt. Wardrobe balance: "+wardrobe.balance()+" silver.");
+      complete.hidden=false;byId("finish-title").focus({preventScroll:true});
+      break;
+    }
     if(rescue){
       const result=updateRescue(run.rescue,rescue,run,STEP);
       if(result==="chick"||result==="coop"){
@@ -392,7 +410,6 @@ function frame(now){
     }
     if(run.effect)sounds.play(run.effect);
     if(run.healed)sounds.play("heart");
-    if(run.silver>beforeSilver)wardrobe.earn(run.silver-beforeSilver);
     if(action&&run.result!=="start"||run.hearts!==before||run.healed)notice=1.6;
     if(run.result==="retreated"&&run.guard>beforeGuard){
       feet.reset();view.recenter();

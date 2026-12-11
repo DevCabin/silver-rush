@@ -11,7 +11,7 @@ Open the [live Silver Rush playtest](https://silver-rush.vercel.app/) in a WebGL
 2. In **The Silver Hunt**, choose a **Terrain** under **Your world**. Reroll changes the route within that terrain. The lantern story also supports all three terrains. Choose **Play adventure** to begin.
 3. **Edit adventure** pauses the hunt and brings back the workshop. **Resume current run** continues unchanged; **Start new run** applies the workshop choices and resets progress. **Replay** restarts the currently played adventure with the same map and rules.
 
-4. Locked looks appear in their dropdowns with their prices. Open **Wardrobe upgrades** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The shop shows the actual hat or garment shape in each upgrade color. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal.
+4. Locked looks appear in their dropdowns with their prices. Open **Wardrobe upgrades** under **Your hero** to spend mined silver on hat colors, clothing colors, a Bucket Hat, or a Trail Vest. The shop shows the actual hat or garment shape in each upgrade color. The Wardrobe balance and unlocks carry across hunts and reloads in this browser. Spending never reduces the silver counted toward the current hunt goal. Finish The Silver Hunt to see what you earned and jump straight into the wardrobe. Tabs on the same site and browser share the wallet; a play link does not transfer silver between devices or browser profiles.
 
 ### The Dark Lighthouse
 

@@ -1,4 +1,4 @@
-import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,loadWardrobe,saveWardrobe,earnSilver,unlockItem,grantStoryReward} from "./wardrobe.js";
+import {SHOP,SLOTS,pickerOptions,lookColors,normalizeLook,createWardrobeWallet,WALLET_KEY,earnSilver,unlockItem,grantStoryReward} from "./wardrobe.js";
 
 const cssColor=n=>"#"+n.toString(16).padStart(6,"0");
 const category={hat:"Hat",hatColor:"Hat color",outfit:"Clothing color",outfitType:"Clothing style"};
@@ -36,7 +36,8 @@ export function createWardrobeUI(editor,preview,onChoices=()=>{},focusChoice=ele
   const select=Object.fromEntries(SLOTS.map(slot=>[slot,editor.elements.namedItem(slot)]));
   let storage;
   try{storage=window.localStorage;}catch{/* Playing still works if storage is blocked. */}
-  let state=loadWardrobe(storage);
+  const ledger=createWardrobeWallet(storage);
+  let state=ledger.state;
   function refreshChoices(){
     for(const slot of SLOTS){
       select[slot].replaceChildren(...pickerOptions(slot,state.owned,state.look.hat).map(item=>{
@@ -80,9 +81,14 @@ export function createWardrobeUI(editor,preview,onChoices=()=>{},focusChoice=ele
         button.setAttribute("aria-label",shortfall>0?
           item.name+" needs "+shortfall+" more silver":"Unlock "+item.name+" for "+item.cost+" silver");
         button.addEventListener("click",()=>{
-          const next=unlockItem(state,item.key);
-          if(next===state)return;
-          update(next);refreshChoices();paintShop();focusChoice(select[item.slot]);
+          let purchased=false;
+          change(current=>{
+            const next=unlockItem(current,item.key);
+            purchased=next!==current;
+            return next;
+          });
+          if(!purchased)return;
+          focusChoice(select[item.slot]);
           status.textContent=item.name+" unlocked and selected for your next hunt.";
         });
         li.append(button);
@@ -91,26 +97,28 @@ export function createWardrobeUI(editor,preview,onChoices=()=>{},focusChoice=ele
     });
     shop.replaceChildren(...rows);
   }
-  function update(next){
-    state=next;
-    saveWarning.hidden=saveWardrobe(storage,state);
-    paintBalances();
+  function refresh(){
+    state=ledger.state;
+    saveWarning.hidden=Boolean(storage)&&ledger.saved;
+    refreshChoices();paintBalances();paintShop();
   }
+  function sync(){if(ledger.sync())refresh();}
+  function change(apply){if(ledger.change(apply))refresh();}
   for(const slot of SLOTS)select[slot].addEventListener("change",()=>{
-    const look=normalizeLook(Object.fromEntries(SLOTS.map(slot=>[slot,select[slot].value])),state.owned);
-    update({...state,look});refreshChoices();paintShop();
+    const value=select[slot].value;
+    change(current=>({...current,look:normalizeLook({...current.look,[slot]:value},current.owned)}));
   });
-  if(!storage)saveWarning.hidden=false;
-  refreshChoices();paintBalances();paintShop();
+  window.addEventListener("storage",event=>{
+    if(event.storageArea===storage&&(event.key===WALLET_KEY||event.key===null))sync();
+  });
+  window.addEventListener("pageshow",sync);
+  window.addEventListener("focus",sync);
+  refresh();
   return {
     look:()=>state.look,
-    reward(story,amount){
-      const next=grantStoryReward(earnSilver(state,amount),story);
-      update(next);refreshChoices();paintShop();
-    },
-    earn(amount){
-      const next=earnSilver(state,amount);
-      if(next!==state){update(next);paintShop();}
-    }
+    balance:()=>state.balance,
+    sync,
+    reward(story,amount){change(current=>grantStoryReward(earnSilver(current,amount),story));},
+    earn(amount){change(current=>earnSilver(current,amount));}
   };
 }
